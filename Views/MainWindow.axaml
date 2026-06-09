@@ -3,18 +3,111 @@
         xmlns:vm="using:ResonanceVault.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="500"
         x:Class="ResonanceVault.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="ResonanceVault">
+        Title="ResonanceVault"
+        Background="#1e1e1e">
 
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainWindowViewModel/>
     </Design.DataContext>
 
-    <TextBlock Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <Grid RowDefinitions="Auto, Auto, Auto, *">
 
+        <Border Grid.Row="0" Background="#2d2d30" Padding="20">
+            <TextBlock Text="ResonanceVault"
+                       Foreground="White"
+                       FontSize="22"
+                       FontWeight="Bold"/>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*, Auto, Auto" Margin="15, 15, 15, 0">
+            <TextBox Grid.Column="0" 
+                     Text="{Binding TargetDirectoryPath}" 
+                     Watermark="Introdu calea catre folder cu sunete..." 
+                     VerticalAlignment="Center"
+                     Background="#333337"
+                     Foreground="White"/>
+            
+            <Button Grid.Column="1" 
+                    Click="OnBrowseFolderClicked"
+                    Content="📂" 
+                    Margin="10,0,0,0" 
+                    Background="#333337" 
+                    Foreground="White"
+                    ToolTip.Tip="Alege un folder din PC"/>
+
+            <Button Grid.Column="2" 
+                    Command="{Binding ScanDirectoryCommand}" 
+                    Content="Scaneaza" 
+                    Margin="10,0,0,0" 
+                    Background="#4ea8de" 
+                    Foreground="White"
+                    FontWeight="SemiBold"/>
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*, Auto" Margin="15, 15, 15, 0">
+            <TextBox Grid.Column="0" 
+                     Text="{Binding SearchQuery}" 
+                     Watermark="Cauta in fisiere (ex: punch, reese)..." 
+                     Background="#2d2d30"
+                     Foreground="White"/>
+                     
+            <ComboBox Grid.Column="1" 
+                      ItemsSource="{Binding AvailableCategories}"
+                      SelectedItem="{Binding SelectedCategoryFilter}"
+                      Margin="10,0,0,0"
+                      Width="150"
+                      Background="#2d2d30"
+                      Foreground="White"/>
+        </Grid>
+
+        <ListBox Grid.Row="3" 
+                 ItemsSource="{Binding DisplayedSamples}" 
+                 SelectedItem="{Binding SelectedSample}"
+                 Background="Transparent" 
+                 Margin="15">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Background="#333337" 
+                            CornerRadius="6" 
+                            Padding="12" 
+                            Margin="0, 0, 0, 8">
+                        <Grid ColumnDefinitions="*, Auto, Auto">
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding FileName}" 
+                                           Foreground="White" 
+                                           FontSize="14"
+                                           FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding FullFilePath}" 
+                                           Foreground="#777777" 
+                                           FontSize="11"
+                                           Margin="0,4,0,0"/>
+                            </StackPanel>
+                            
+                            <Border Grid.Column="1" 
+                                    Background="#4ea8de" 
+                                    CornerRadius="4" 
+                                    Padding="8,4" 
+                                    Margin="15,0"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Category}" 
+                                           Foreground="#1e1e1e" 
+                                           FontSize="12" 
+                                           FontWeight="Bold"/>
+                            </Border>
+
+                            <TextBlock Grid.Column="2" 
+                                       Text="{Binding FormattedDuration}" 
+                                       Foreground="#aaaaaa" 
+                                       FontSize="14"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
 </Window>
