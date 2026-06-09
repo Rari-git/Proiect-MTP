@@ -59,7 +59,7 @@ public class DirectoryScannerService
     {
         try
         {
-            using var reader = new NAudio.Wave.AudioFileReader(filePath);
+            using var reader = new AudioFileReader(filePath);
             var time = reader.TotalTime;
 
             if (time.TotalSeconds < 1)

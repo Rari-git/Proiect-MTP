@@ -1,27 +1,50 @@
 using System;
 using System.Collections.Generic;
 using NAudio.Wave;
-using System.Linq;
 
 namespace ResonanceVault.Services;
 
 public class WaveformService
 {
-    public List<float> GetWaveformPeaks(string filePath, int samplesCount = 50)
+    public List<float> GetWaveformPeaks(string filePath, int peakCount)
     {
         var peaks = new List<float>();
+
         try
         {
             using var reader = new AudioFileReader(filePath);
-            int samplesPerPeak = (int)(reader.Length / (reader.WaveFormat.BlockAlign * samplesCount));
-            float[] buffer = new float[samplesPerPeak > 0 ? samplesPerPeak : 1];
-            
-            while (reader.Read(buffer, 0, buffer.Length) > 0)
+            var sampleCount = reader.Length / (reader.WaveFormat.BitsPerSample / 8);
+            var samplesPerPeak = sampleCount / peakCount;
+
+            if (samplesPerPeak == 0)
             {
-                peaks.Add(buffer.Select(Math.Abs).Max());
+                return peaks;
+            }
+
+            var buffer = new float[samplesPerPeak];
+
+            for (int i = 0; i < peakCount; i++)
+            {
+                var samplesRead = reader.Read(buffer, 0, buffer.Length);
+                if (samplesRead == 0)
+                {
+                    break;
+                }
+
+                float maxPeak = 0;
+                for (int j = 0; j < samplesRead; j++)
+                {
+                    var absValue = Math.Abs(buffer[j]);
+                    if (absValue > maxPeak) maxPeak = absValue;
+                }
+                peaks.Add(maxPeak);
             }
         }
-        catch {}
+        catch
+        {
+            for (int i = 0; i < peakCount; i++) peaks.Add(0f);
+        }
+
         return peaks;
     }
 }

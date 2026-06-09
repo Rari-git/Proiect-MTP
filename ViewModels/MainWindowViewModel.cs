@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -180,7 +181,7 @@ public partial class MainWindowViewModel : ViewModelBase
         if (!string.IsNullOrWhiteSpace(SearchQuery))
         {
             filteredList = filteredList.Where(sample =>
-                sample.FileName.Contains(SearchQuery, System.StringComparison.OrdinalIgnoreCase));
+                sample.FileName.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase));
         }
 
         if (!string.IsNullOrEmpty(SelectedCategoryFilter) && SelectedCategoryFilter != "Toate")
