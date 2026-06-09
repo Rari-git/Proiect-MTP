@@ -48,7 +48,7 @@
                     FontWeight="SemiBold"/>
         </Grid>
 
-        <Grid Grid.Row="2" ColumnDefinitions="*, Auto" Margin="15, 15, 15, 0">
+        <Grid Grid.Row="2" ColumnDefinitions="*, Auto, Auto" Margin="15, 15, 15, 0">
             <TextBox Grid.Column="0" 
                      Text="{Binding SearchQuery}" 
                      Watermark="Cauta in fisiere (ex: punch, reese)..." 
@@ -62,11 +62,17 @@
                       Width="150"
                       Background="#2d2d30"
                       Foreground="White"/>
+
+            <CheckBox Grid.Column="2" 
+                      IsChecked="{Binding ShowOnlyFavorites}" 
+                      Content="Doar Favorite ⭐" 
+                      Margin="15,0,0,0" 
+                      Foreground="White"
+                      VerticalAlignment="Center"/>
         </Grid>
 
         <ListBox Grid.Row="3" 
                  ItemsSource="{Binding DisplayedSamples}" 
-                 SelectedItem="{Binding SelectedSample}"
                  Background="Transparent" 
                  Margin="15">
             <ListBox.ItemTemplate>
@@ -75,8 +81,29 @@
                             CornerRadius="6" 
                             Padding="12" 
                             Margin="0, 0, 0, 8">
-                        <Grid ColumnDefinitions="*, Auto, Auto">
-                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <Grid ColumnDefinitions="Auto, Auto, *, Auto, Auto">
+                            
+                            <Button Grid.Column="0" 
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).PlayAudioCommand}"
+                                    CommandParameter="{Binding}"
+                                    Background="Transparent"
+                                    Foreground="#4ea8de"
+                                    Margin="0,0,15,0"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="▶" FontSize="18" FontWeight="Bold"/>
+                            </Button>
+
+                            <Button Grid.Column="1" 
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleFavoriteCommand}"
+                                    CommandParameter="{Binding}"
+                                    Background="Transparent"
+                                    Foreground="#eebeca"
+                                    Margin="0,0,15,0"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="{Binding StarIcon}" FontSize="20"/>
+                            </Button>
+
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding FileName}" 
                                            Foreground="White" 
                                            FontSize="14"
@@ -87,7 +114,7 @@
                                            Margin="0,4,0,0"/>
                             </StackPanel>
                             
-                            <Border Grid.Column="1" 
+                            <Border Grid.Column="3" 
                                     Background="#4ea8de" 
                                     CornerRadius="4" 
                                     Padding="8,4" 
@@ -99,7 +126,7 @@
                                            FontWeight="Bold"/>
                             </Border>
 
-                            <TextBlock Grid.Column="2" 
+                            <TextBlock Grid.Column="4" 
                                        Text="{Binding FormattedDuration}" 
                                        Foreground="#aaaaaa" 
                                        FontSize="14"

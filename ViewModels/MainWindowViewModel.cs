@@ -13,6 +13,8 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly List<AudioSample> _allScannedSamples;
     private readonly DirectoryScannerService _scannerService;
     private readonly AudioPlaybackService _playbackService;
+    private readonly AppConfigService _configService;
+    private AppConfig _currentConfig;
 
     [ObservableProperty]
     private ObservableCollection<AudioSample> _displayedSamples;
@@ -30,7 +32,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private string _selectedCategoryFilter;
 
     [ObservableProperty]
-    private AudioSample _selectedSample;
+    private bool _showOnlyFavorites;
 
     public MainWindowViewModel()
     {
@@ -40,51 +42,111 @@ public partial class MainWindowViewModel : ViewModelBase
         { 
             "Toate", "Kick", "Snare / Clap", "Hi-Hat", "Bass", "Drum Loop", "Atmosphere", "FX", "Vocal", "Uncategorized" 
         };
+        
         _scannerService = new DirectoryScannerService();
         _playbackService = new AudioPlaybackService();
-        _targetDirectoryPath = @"C:\";
+        
+        _configService = new AppConfigService();
+        _currentConfig = _configService.LoadConfig();
+        
+        _targetDirectoryPath = string.Empty;
         _searchQuery = string.Empty;
         _selectedCategoryFilter = "Toate";
+        _showOnlyFavorites = false;
+
+        LoadSavedDirectories();
+    }
+
+    private void LoadSavedDirectories()
+    {
+        foreach (var directory in _currentConfig.ScannedDirectories)
+        {
+            ProcessDirectoryFiles(directory);
+        }
+        ApplyFilters();
     }
 
     [RelayCommand]
     private void ScanDirectory()
     {
-        _allScannedSamples.Clear();
-        DisplayedSamples.Clear();
+        if (string.IsNullOrWhiteSpace(TargetDirectoryPath)) return;
+
+        _currentConfig.ScannedDirectories.Add(TargetDirectoryPath);
+        _configService.SaveConfig(_currentConfig);
         
-        var scannedFiles = _scannerService.ScanDirectory(TargetDirectoryPath);
+        ProcessDirectoryFiles(TargetDirectoryPath);
+        ApplyFilters();
+        
+        TargetDirectoryPath = string.Empty;
+    }
+
+    private void ProcessDirectoryFiles(string directoryPath)
+    {
+        var scannedFiles = _scannerService.ScanDirectory(directoryPath);
         
         foreach (var file in scannedFiles)
         {
+            if (_allScannedSamples.Any(s => s.FullFilePath == file.FullFilePath))
+            {
+                continue;
+            }
+
+            if (_currentConfig.FavoritePaths.Contains(file.FullFilePath))
+            {
+                file.IsFavorite = true;
+            }
+            
             _allScannedSamples.Add(file);
-            DisplayedSamples.Add(file);
         }
     }
 
-    partial void OnSearchQueryChanged(string value)
+    [RelayCommand]
+    private void PlayAudio(AudioSample sample)
     {
-        ApplyFilters();
-    }
-
-    partial void OnSelectedCategoryFilterChanged(string value)
-    {
-        ApplyFilters();
-    }
-
-    partial void OnSelectedSampleChanged(AudioSample value)
-    {
-        if (value != null)
+        if (sample != null)
         {
-            _playbackService.PlayFile(value.FullFilePath);
+            _playbackService.PlayFile(sample.FullFilePath);
         }
     }
+
+    [RelayCommand]
+    private void ToggleFavorite(AudioSample sample)
+    {
+        if (sample == null) return;
+
+        sample.IsFavorite = !sample.IsFavorite;
+        
+        if (sample.IsFavorite)
+        {
+            _currentConfig.FavoritePaths.Add(sample.FullFilePath);
+        }
+        else
+        {
+            _currentConfig.FavoritePaths.Remove(sample.FullFilePath);
+        }
+
+        _configService.SaveConfig(_currentConfig);
+
+        if (ShowOnlyFavorites)
+        {
+            ApplyFilters();
+        }
+    }
+
+    partial void OnSearchQueryChanged(string value) => ApplyFilters();
+    partial void OnSelectedCategoryFilterChanged(string value) => ApplyFilters();
+    partial void OnShowOnlyFavoritesChanged(bool value) => ApplyFilters();
 
     private void ApplyFilters()
     {
         DisplayedSamples.Clear();
 
         var filteredList = _allScannedSamples.AsEnumerable();
+
+        if (ShowOnlyFavorites)
+        {
+            filteredList = filteredList.Where(sample => sample.IsFavorite);
+        }
 
         if (!string.IsNullOrWhiteSpace(SearchQuery))
         {
