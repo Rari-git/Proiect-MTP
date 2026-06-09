@@ -75,7 +75,6 @@
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
 
-        <!-- Stil Personalizat pentru Butonul de Favorite (Vector) -->
         <Style Selector="Button.FavoriteBtn Path">
             <Setter Property="Fill" Value="Transparent"/>
             <Setter Property="Stroke" Value="#777777"/>
@@ -92,7 +91,6 @@
             <Setter Property="Stroke" Value="#DED522"/>
         </Style>
 
-        <!-- Stil Personalizat pentru ListBoxItem -->
         <Style Selector="ListBoxItem">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
@@ -131,7 +129,6 @@
             <Setter Property="BorderBrush" Value="#4ea8de"/>
         </Style>
 
-        <!-- Elimină complet interferența cu tema implicită Avalonia (highlight-ul albastru intern) -->
         <Style Selector="ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
         </Style>
@@ -143,11 +140,9 @@
         </Style>
     </Window.Styles>
 
-    <!-- Grid Rădăcină (Permite Overlay-ului să acopere toată fereastra) -->
     <Grid>
         <Grid Margin="15" RowDefinitions="Auto, *" ColumnDefinitions="300, *">
 
-            <!-- Header - Bara de Sus (Rând 0, Coloane 0-1) -->
             <Border Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Classes="Panel" Padding="15,10" Margin="0,0,0,15">
                 <Grid ColumnDefinitions="*,Auto,Auto,Auto">
                     <TextBox Grid.Column="0" Text="{Binding SearchQuery}" Watermark="Cauta in fisiere (ex: punch, reese)..." VerticalAlignment="Center"/>
@@ -166,140 +161,137 @@
                 </Grid>
             </Border>
 
-        <!-- Sidebar Filtre & Actiuni (Rând 1, Coloana 0) -->
-        <Border Grid.Row="1" Grid.Column="0" Classes="Panel" Padding="20" Margin="0,0,15,0">
-            <Grid RowDefinitions="Auto, Auto, Auto, Auto, *, Auto, Auto">
-                
-                <TextBlock Grid.Row="0" Text="MANAGEMENT FOLDERE" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,0,0,15"/>
+            <Border Grid.Row="1" Grid.Column="0" Classes="Panel" Padding="20" Margin="0,0,15,0">
+                <Grid RowDefinitions="Auto, Auto, Auto, Auto, *, Auto, Auto">
 
-                <Grid Grid.Row="1" ColumnDefinitions="*, Auto" Margin="0,0,0,10">
-                    <TextBox Grid.Column="0" Text="{Binding TargetDirectoryPath}" Watermark="Alege un folder..." Margin="0,0,10,0" IsReadOnly="True"/>
-                    <Button Grid.Column="1" Click="OnBrowseFolderClicked" Content="📂" ToolTip.Tip="Alege un folder din PC" Padding="10,6"/>
-                </Grid>
+                    <TextBlock Grid.Row="0" Text="MANAGEMENT FOLDERE" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,0,0,15"/>
 
-                <Button Grid.Row="2" Command="{Binding ScanDirectoryCommand}" Content="Scanează Directorul" Classes="Accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,0,30"/>
-
-                <TextBlock Grid.Row="3" Text="FILTRE CĂUTARE" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,0,0,15"/>
-
-                <StackPanel Grid.Row="4" Spacing="15">
-                    <StackPanel Spacing="5">
-                        <TextBlock Text="Domeniu de categorii:" Foreground="#aaaaaa" FontSize="12"/>
-                        <WrapPanel Orientation="Horizontal">
-                            <CheckBox IsChecked="{Binding FilterGroupMusic}" Content="Music Production" Foreground="White" Margin="0,0,10,0"/>
-                            <CheckBox IsChecked="{Binding FilterGroupGameDev}" Content="Game Dev" Foreground="White" Margin="0,0,10,0"/>
-                            <CheckBox IsChecked="{Binding FilterGroupAppDev}" Content="App/UI Dev" Foreground="White"/>
-                        </WrapPanel>
-                    </StackPanel>
-
-                    <StackPanel Spacing="5">
-                        <TextBlock Text="Categorie:" Foreground="#aaaaaa" FontSize="12"/>
-                        <ComboBox ItemsSource="{Binding AvailableCategories}" SelectedItem="{Binding SelectedCategoryFilter}" HorizontalAlignment="Stretch"/>
-                    </StackPanel>
-
-                    <Grid ColumnDefinitions="*, *">
-                        <StackPanel Grid.Column="0" Spacing="5" Margin="0,0,5,0">
-                            <TextBlock Text="BPM:" Foreground="#aaaaaa" FontSize="12"/>
-                            <TextBox Text="{Binding SearchBpm}" Watermark="ex: 174"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="5" Margin="5,0,0,0">
-                            <TextBlock Text="Key:" Foreground="#aaaaaa" FontSize="12"/>
-                            <TextBox Text="{Binding SearchKey}" Watermark="ex: Am"/>
-                        </StackPanel>
+                    <Grid Grid.Row="1" ColumnDefinitions="*, Auto" Margin="0,0,0,10">
+                        <TextBox Grid.Column="0" Text="{Binding TargetDirectoryPath}" Watermark="Alege un folder..." Margin="0,0,10,0" IsReadOnly="True"/>
+                        <Button Grid.Column="1" Click="OnBrowseFolderClicked" Content="📂" ToolTip.Tip="Alege un folder din PC" Padding="10,6"/>
                     </Grid>
 
-                    <StackPanel Spacing="5">
-                        <TextBlock Text="{Binding BpmTolerance, StringFormat='Toleranță BPM: ±{0}'}" Foreground="#aaaaaa" FontSize="12"/>
-                        <Slider Minimum="0" Maximum="20" Value="{Binding BpmTolerance}" TickFrequency="1" IsSnapToTickEnabled="True" Foreground="#4ea8de"/>
+                    <Button Grid.Row="2" Command="{Binding ScanDirectoryCommand}" Content="Scanează Directorul" Classes="Accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,0,30"/>
+
+                    <TextBlock Grid.Row="3" Text="FILTRE CĂUTARE" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,0,0,15"/>
+
+                    <StackPanel Grid.Row="4" Spacing="15">
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="Domeniu de categorii:" Foreground="#aaaaaa" FontSize="12"/>
+                            <WrapPanel Orientation="Horizontal">
+                                <CheckBox IsChecked="{Binding FilterGroupMusic}" Content="Music Production" Foreground="White" Margin="0,0,10,0"/>
+                                <CheckBox IsChecked="{Binding FilterGroupGameDev}" Content="Game Dev" Foreground="White" Margin="0,0,10,0"/>
+                                <CheckBox IsChecked="{Binding FilterGroupAppDev}" Content="App/UI Dev" Foreground="White"/>
+                            </WrapPanel>
+                        </StackPanel>
+
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="Categorie:" Foreground="#aaaaaa" FontSize="12"/>
+                            <ComboBox ItemsSource="{Binding AvailableCategories}" SelectedItem="{Binding SelectedCategoryFilter}" HorizontalAlignment="Stretch"/>
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="*, *">
+                            <StackPanel Grid.Column="0" Spacing="5" Margin="0,0,5,0">
+                                <TextBlock Text="BPM:" Foreground="#aaaaaa" FontSize="12"/>
+                                <TextBox Text="{Binding SearchBpm}" Watermark="ex: 174"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="5" Margin="5,0,0,0">
+                                <TextBlock Text="Key:" Foreground="#aaaaaa" FontSize="12"/>
+                                <TextBox Text="{Binding SearchKey}" Watermark="ex: Am"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="{Binding BpmTolerance, StringFormat='Toleranță BPM: ±{0}'}" Foreground="#aaaaaa" FontSize="12"/>
+                            <Slider Minimum="0" Maximum="20" Value="{Binding BpmTolerance}" TickFrequency="1" IsSnapToTickEnabled="True" Foreground="#4ea8de"/>
+                        </StackPanel>
+
+                        <CheckBox IsChecked="{Binding ShowOnlyFavorites}" Content="Arată doar favoritele (⭐)" Foreground="White"/>
                     </StackPanel>
 
-                    <CheckBox IsChecked="{Binding ShowOnlyFavorites}" Content="Arată doar favoritele (⭐)" Foreground="White"/>
-                </StackPanel>
+                    <TextBlock Grid.Row="5" Text="SELECȚIE &amp; ACȚIUNI" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,20,0,15"/>
+                    <Grid Grid.Row="6" ColumnDefinitions="*, Auto">
+                        <CheckBox Grid.Column="0" IsChecked="{Binding IsAllSelected}" Content="Selectează tot" Foreground="White" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Command="{Binding ClearAllSamplesCommand}" Content="🗑️ Șterge Tot" Classes="Icon" Foreground="Salmon" ToolTip.Tip="Golește toată lista" VerticalAlignment="Center"/>
+                    </Grid>
 
-                <TextBlock Grid.Row="5" Text="SELECȚIE &amp; ACȚIUNI" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,20,0,15"/>
-                <Grid Grid.Row="6" ColumnDefinitions="*, Auto">
-                    <CheckBox Grid.Column="0" IsChecked="{Binding IsAllSelected}" Content="Selectează tot" Foreground="White" VerticalAlignment="Center"/>
-                    <Button Grid.Column="1" Command="{Binding ClearAllSamplesCommand}" Content="🗑️ Șterge Tot" Classes="Icon" Foreground="Salmon" ToolTip.Tip="Golește toată lista" VerticalAlignment="Center"/>
                 </Grid>
-                
-            </Grid>
-        </Border>
+            </Border>
 
-        <!-- Zona Principală Conținut - Listă Sample-uri (Rând 1, Coloana 1) -->
-        <Border Grid.Row="1" Grid.Column="1" Classes="Panel" Padding="15">
-            <ListBox ItemsSource="{Binding DisplayedSamples}" SelectedItem="{Binding SelectedSample}" Background="Transparent" BorderThickness="0" Padding="0,0,10,0">
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <Border Background="Transparent" PointerPressed="OnSamplePointerPressed">
-                            <Grid ColumnDefinitions="Auto, Auto, Auto, *, Auto, Auto, Auto">
+            <Border Grid.Row="1" Grid.Column="1" Classes="Panel" Padding="15">
+                <ListBox ItemsSource="{Binding DisplayedSamples}" SelectedItem="{Binding SelectedSample}" Background="Transparent" BorderThickness="0" Padding="0,0,10,0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="Transparent" PointerPressed="OnSamplePointerPressed">
+                                <Grid ColumnDefinitions="Auto, Auto, Auto, *, Auto, Auto, Auto">
 
-                                <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,15,0" ToolTip.Tip="Selectează pentru export"/>
+                                    <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,15,0" ToolTip.Tip="Selectează pentru export"/>
 
-                                <Button Grid.Column="1" Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).PlayAudioCommand}" CommandParameter="{Binding}" Foreground="#4ea8de" Margin="0,0,5,0">
-                                    <TextBlock Text="▶" FontSize="18" FontWeight="Bold"/>
-                                </Button>
+                                    <Button Grid.Column="1" Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).PlayAudioCommand}" CommandParameter="{Binding}" Foreground="#4ea8de" Margin="0,0,5,0">
+                                        <TextBlock Text="▶" FontSize="18" FontWeight="Bold"/>
+                                    </Button>
 
-                                <Button Grid.Column="2" Classes="Icon FavoriteBtn" Classes.active="{Binding IsFavorite}" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleFavoriteCommand}" CommandParameter="{Binding}" Margin="0,0,15,0">
-                                    <Viewbox Width="20" Height="20">
-                                        <Path Data="M 12 17.27 L 18.18 21 L 16.54 13.97 L 22 9.24 L 14.81 8.63 L 12 2 L 9.19 8.63 L 2 9.24 L 7.46 13.97 L 5.82 21 Z"/>
-                                    </Viewbox>
-                                </Button>
+                                    <Button Grid.Column="2" Classes="Icon FavoriteBtn" Classes.active="{Binding IsFavorite}" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleFavoriteCommand}" CommandParameter="{Binding}" Margin="0,0,15,0">
+                                        <Viewbox Width="20" Height="20">
+                                            <Path Data="M 12 17.27 L 18.18 21 L 16.54 13.97 L 22 9.24 L 14.81 8.63 L 12 2 L 9.19 8.63 L 2 9.24 L 7.46 13.97 L 5.82 21 Z"/>
+                                        </Viewbox>
+                                    </Button>
 
-                                <StackPanel Grid.Column="3" VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal" IsVisible="{Binding IsRenaming}">
-                                        <TextBox Text="{Binding EditableName}" MinWidth="150" Height="32" Margin="0,0,10,0"/>
-                                        <Button Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ConfirmRenameCommand}" CommandParameter="{Binding}" Foreground="LightGreen" Content="✔️"/>
-                                        <Button Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CancelRenameCommand}" CommandParameter="{Binding}" Foreground="Salmon" Content="❌"/>
-                                    </StackPanel>
-
-                                    <StackPanel Orientation="Horizontal" IsVisible="{Binding !IsRenaming}">
-                                        <TextBlock Text="{Binding FileName}" Foreground="White" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                        <Button Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).StartRenameCommand}" CommandParameter="{Binding}" Foreground="#aaaaaa" Content="✏️" Margin="10,0,0,0" ToolTip.Tip="Redenumire fisier"/>
-                                    </StackPanel>
-
-                                    <TextBlock Text="{Binding FullFilePath}" Foreground="#777777" FontSize="11" Margin="0,4,0,0"/>
-
-                                    <ItemsControl ItemsSource="{Binding WaveformPeaks}" Height="24" Margin="0,6,0,0">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Bottom"/>
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Rectangle Fill="#4ea8de" Width="2" Height="{Binding Converter={StaticResource PeakToHeightConverter}}" RadiusX="1" RadiusY="1"/>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-
-                                <Border Grid.Column="4" Background="#1e1e1e" BorderBrush="#333333" BorderThickness="1" CornerRadius="6" Padding="10,4" Margin="15,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Category}" Foreground="#4ea8de" FontSize="12" FontWeight="Bold"/>
-                                </Border>
-
-                                <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center" Spacing="15">
-                                    <StackPanel Orientation="Horizontal" Spacing="4" ToolTip.Tip="BPM &amp; Key">
-                                        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding Bpm, Converter={StaticResource BpmToVisibilityConverter}}">
-                                            <TextBlock Text="{Binding Bpm}" Foreground="#eebeca" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                            <TextBlock Text="BPM" Foreground="#aaaaaa" FontSize="10" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" IsVisible="{Binding IsRenaming}">
+                                            <TextBox Text="{Binding EditableName}" MinWidth="150" Height="32" Margin="0,0,10,0"/>
+                                            <Button Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ConfirmRenameCommand}" CommandParameter="{Binding}" Foreground="LightGreen" Content="✔️"/>
+                                            <Button Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CancelRenameCommand}" CommandParameter="{Binding}" Foreground="Salmon" Content="❌"/>
                                         </StackPanel>
-                                        <TextBlock Text="{Binding Key}" Foreground="#4ea8de" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+
+                                        <StackPanel Orientation="Horizontal" IsVisible="{Binding !IsRenaming}">
+                                            <TextBlock Text="{Binding FileName}" Foreground="White" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            <Button Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).StartRenameCommand}" CommandParameter="{Binding}" Foreground="#aaaaaa" Content="✏️" Margin="10,0,0,0" ToolTip.Tip="Redenumire fisier"/>
+                                        </StackPanel>
+
+                                        <TextBlock Text="{Binding FullFilePath}" Foreground="#777777" FontSize="11" Margin="0,4,0,0"/>
+
+                                        <ItemsControl ItemsSource="{Binding WaveformPeaks}" Height="24" Margin="0,6,0,0">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Bottom"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Rectangle Fill="#4ea8de" Width="2" Height="{Binding Converter={StaticResource PeakToHeightConverter}}" RadiusX="1" RadiusY="1"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
                                     </StackPanel>
-                                    <TextBlock Text="{Binding FormattedDuration}" Foreground="#aaaaaa" FontSize="14" VerticalAlignment="Center" Width="45" TextAlignment="Right"/>
-                                </StackPanel>
 
-                                <Button Grid.Column="6" Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemoveSampleCommand}" CommandParameter="{Binding}" Foreground="Salmon" Margin="15,0,0,0" ToolTip.Tip="Elimină din listă">
-                                    <TextBlock Text="🗑️" FontSize="18"/>
-                                </Button>
+                                    <Border Grid.Column="4" Background="#1e1e1e" BorderBrush="#333333" BorderThickness="1" CornerRadius="6" Padding="10,4" Margin="15,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Category}" Foreground="#4ea8de" FontSize="12" FontWeight="Bold"/>
+                                    </Border>
 
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-        </Border>
+                                    <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center" Spacing="15">
+                                        <StackPanel Orientation="Horizontal" Spacing="4" ToolTip.Tip="BPM &amp; Key">
+                                            <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding Bpm, Converter={StaticResource BpmToVisibilityConverter}}">
+                                                <TextBlock Text="{Binding Bpm}" Foreground="#eebeca" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                <TextBlock Text="BPM" Foreground="#aaaaaa" FontSize="10" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Key}" Foreground="#4ea8de" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding FormattedDuration}" Foreground="#aaaaaa" FontSize="14" VerticalAlignment="Center" Width="45" TextAlignment="Right"/>
+                                    </StackPanel>
+
+                                    <Button Grid.Column="6" Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemoveSampleCommand}" CommandParameter="{Binding}" Foreground="Salmon" Margin="15,0,0,0" ToolTip.Tip="Elimină din listă">
+                                        <TextBlock Text="🗑️" FontSize="18"/>
+                                    </Button>
+
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
         </Grid>
 
-        <!-- Export Overlay (Afișat deasupra interfeței principale) -->
         <Border Background="#B2000000" IsVisible="{Binding IsExportOverlayVisible}" ZIndex="100">
             <Border Classes="Panel" Padding="30" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="450">
                 <StackPanel Spacing="20">

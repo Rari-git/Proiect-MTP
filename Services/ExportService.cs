@@ -18,7 +18,6 @@ public class ExportService
 
             if (string.IsNullOrWhiteSpace(prefix))
             {
-                // Logic for no prefix: export with original names
                 foreach (var sample in samples)
                 {
                     if (!File.Exists(sample.FullFilePath)) continue;
@@ -26,7 +25,6 @@ public class ExportService
                     string originalFileName = sample.FileName;
                     string newFilePath = Path.Combine(destinationPath, originalFileName);
 
-                    // Handle collisions by adding a counter like "(1)"
                     if (File.Exists(newFilePath))
                     {
                         int collisionCounter = 1;
@@ -39,13 +37,12 @@ public class ExportService
                             collisionCounter++;
                         } while (File.Exists(newFilePath));
                     }
-                
+
                     File.Copy(sample.FullFilePath, newFilePath);
                 }
             }
             else
             {
-                // Original logic for when prefix is provided
                 int counter = 1;
                 foreach (var sample in samples)
                 {

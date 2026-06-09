@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -99,7 +99,6 @@ public partial class MainWindowViewModel : ViewModelBase
         _displayedSamples = new ObservableCollection<AudioSample>();
         _availableCategories = new ObservableCollection<string>();
 
-        // Pre-calculăm o mapare Categorie -> Context pentru performanță (lookup O(1))
         _categoryToContextMap = new Dictionary<string, string>();
         foreach (var mainContext in DirectoryScannerService.CategoriiContextuale)
         {
@@ -135,7 +134,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private void UpdateAvailableCategories()
     {
         var currentSelection = SelectedCategoryFilter;
-        
+
         AvailableCategories.Clear();
         AvailableCategories.Add("Toate");
 
@@ -163,11 +162,10 @@ public partial class MainWindowViewModel : ViewModelBase
 
         AvailableCategories.Add("Uncategorized");
 
-        // Păstrăm categoria selectată dacă încă mai există în listă, altfel resetăm la "Toate"
-        SelectedCategoryFilter = (!string.IsNullOrEmpty(currentSelection) && AvailableCategories.Contains(currentSelection)) 
-                                 ? currentSelection 
+        SelectedCategoryFilter = (!string.IsNullOrEmpty(currentSelection) && AvailableCategories.Contains(currentSelection))
+                                 ? currentSelection
                                  : "Toate";
-        
+
         ApplyFilters();
     }
 
@@ -212,13 +210,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
             _allScannedSamples.Add(file);
 
-            _ = System.Threading.Tasks.Task.Run(async () => 
+            _ = System.Threading.Tasks.Task.Run(async () =>
             {
-                // Calculăm BPM doar pentru categoria "Loops". Pentru restul, este 0.
                 bool shouldCalculateBpm = file.Category == "Loops";
-                
+
                 var (bpm, key) = await _analysisService.AnalyzeAudioAsync(file.FullFilePath, shouldCalculateBpm);
-                
+
                 Dispatcher.UIThread.Post(() =>
                 {
                     file.Bpm = bpm;
@@ -295,7 +292,7 @@ public partial class MainWindowViewModel : ViewModelBase
             var directory = System.IO.Path.GetDirectoryName(sample.FullFilePath);
             var extension = System.IO.Path.GetExtension(sample.FileName);
             var newFileName = sample.EditableName + extension;
-            
+
             if (directory != null)
             {
                 var newFilePath = System.IO.Path.Combine(directory, newFileName);
@@ -303,7 +300,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 if (!System.IO.File.Exists(newFilePath))
                 {
                     System.IO.File.Move(sample.FullFilePath, newFilePath);
-                    
+
                     sample.FileName = newFileName;
                     sample.FullFilePath = newFilePath;
                 }
@@ -368,13 +365,11 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (sample == null) return;
 
-        // Eliminăm din structura principală de date
         if (_allScannedSamples.Contains(sample))
         {
             _allScannedSamples.Remove(sample);
         }
 
-        // Eliminăm din colecția afișată în interfață
         if (DisplayedSamples.Contains(sample))
         {
             DisplayedSamples.Remove(sample);
@@ -404,7 +399,6 @@ public partial class MainWindowViewModel : ViewModelBase
 
         var filteredList = _allScannedSamples.AsEnumerable();
 
-        // 1. Aplicăm filtrele non-ierarhice (favorite, căutare text)
         if (ShowOnlyFavorites)
         {
             filteredList = filteredList.Where(sample => sample.IsFavorite);
@@ -416,23 +410,18 @@ public partial class MainWindowViewModel : ViewModelBase
                 sample.FileName.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase));
         }
 
-        // 2. Aplicăm filtrarea ierarhică
-        // Dacă o sub-categorie specifică este selectată, are prioritate.
         if (!string.IsNullOrEmpty(SelectedCategoryFilter) && SelectedCategoryFilter != "Toate")
         {
             filteredList = filteredList.Where(sample => sample.Category == SelectedCategoryFilter);
         }
-        else // Altfel, filtrăm pe baza grupurilor de context principale (checkbox-uri)
+        else
         {
             var anyContextSelected = FilterGroupMusic || FilterGroupGameDev || FilterGroupAppDev;
-            
-            // Aplicăm filtrul de context doar dacă cel puțin un grup este bifat.
-            // Dacă niciunul nu e bifat, se afișează tot (conform cerinței).
+
             if (anyContextSelected)
             {
                 filteredList = filteredList.Where(sample =>
                 {
-                    // "Uncategorized" este afișat mereu când filtrăm la nivel de grup.
                     if (sample.Category == "Uncategorized") return true;
 
                     if (_categoryToContextMap.TryGetValue(sample.Category, out var mainContext))
@@ -446,7 +435,6 @@ public partial class MainWindowViewModel : ViewModelBase
             }
         }
 
-        // 3. Aplicăm filtrele de BPM și Key la final
         if (!string.IsNullOrWhiteSpace(SearchBpm) && int.TryParse(SearchBpm, out int targetBpm))
         {
             filteredList = filteredList.Where(sample => sample.Bpm > 0 && Math.Abs(sample.Bpm - targetBpm) <= BpmTolerance);
@@ -458,7 +446,6 @@ public partial class MainWindowViewModel : ViewModelBase
             filteredList = filteredList.Where(sample => !string.IsNullOrEmpty(sample.Key) && sample.Key.Contains(searchKeyClean, StringComparison.OrdinalIgnoreCase));
         }
 
-        // 4. Populăm lista finală pentru afișare
         foreach (var sample in filteredList)
         {
             DisplayedSamples.Add(sample);

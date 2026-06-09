@@ -9,11 +9,9 @@ namespace ResonanceVault.Services;
 
 public class DirectoryScannerService
 {
-    // Structura ierarhică pentru o clasificare contextuală avansată.
     public static readonly Dictionary<string, Dictionary<string, List<string>>> CategoriiContextuale = new()
     {
         { "Music Production", new() {
-            // Prioritizăm loop-urile pentru a le separa de one-shots
             { "Loops", new() { "loop", "break", "pattern", "full", "bpm" } },
             { "Drums", new() { "kick", "snare", "clap", "hat", "cymbal", "perc" } },
             { "Bass", new() { "bass", "808", "sub", "reese" } },
@@ -35,7 +33,6 @@ public class DirectoryScannerService
 
     public DirectoryScannerService()
     {
-        // Constructorul este acum gol, deoarece logica este centralizată în dicționarul static.
     }
 
     public List<AudioSample> ScanDirectory(string targetDirectory)
@@ -69,24 +66,21 @@ public class DirectoryScannerService
         return discoveredSamples;
     }
 
-    private string DetermineAudioCategory(string fileName) 
+    private string DetermineAudioCategory(string fileName)
     {
         var normalizedName = fileName.ToLowerInvariant();
 
-        // Iterăm prin noua structură ierarhică pentru a găsi prima potrivire.
-        // Ordinea din dicționar contează (ex: "Loops" este verificat înainte de "Drums").
         foreach (var mainContext in CategoriiContextuale.Values)
         {
             foreach (var subCategory in mainContext)
             {
                 if (subCategory.Value.Any(keyword => normalizedName.Contains(keyword)))
                 {
-                    return subCategory.Key; // Returnează numele sub-categoriei, ex: "Drums", "Combat"
+                    return subCategory.Key;
                 }
             }
         }
 
-        // Dacă nu se găsește nicio potrivire, fișierul este neclasificat.
         return "Uncategorized";
     }
 
