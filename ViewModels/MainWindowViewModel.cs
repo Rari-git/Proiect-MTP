@@ -344,7 +344,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async System.Threading.Tasks.Task ConfirmExportAsync()
     {
-        if (string.IsNullOrWhiteSpace(ExportDestinationPath) || string.IsNullOrWhiteSpace(ExportPrefix))
+        if (string.IsNullOrWhiteSpace(ExportDestinationPath))
         {
             return;
         }
@@ -386,6 +386,8 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         _allScannedSamples.Clear();
         DisplayedSamples.Clear();
+        _currentConfig.ScannedDirectories.Clear();
+        _configService.SaveConfig(_currentConfig);
     }
 
     partial void OnPlaybackVolumeChanged(double value) => _playbackService.SetVolume((float)value);

@@ -143,28 +143,28 @@
         </Style>
     </Window.Styles>
 
-    <Grid Margin="15" RowDefinitions="Auto, *" ColumnDefinitions="300, *">
+    <!-- Grid Rădăcină (Permite Overlay-ului să acopere toată fereastra) -->
+    <Grid>
+        <Grid Margin="15" RowDefinitions="Auto, *" ColumnDefinitions="300, *">
 
-        <!-- Header - Bara de Sus (Rând 0, Coloane 0-1) -->
-        <Border Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Classes="Panel" Padding="15,10" Margin="0,0,0,15">
-            <Grid ColumnDefinitions="Auto, *, Auto, Auto, Auto">
-                <TextBlock Grid.Column="0" Text="ResonanceVault" Foreground="White" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,25,0"/>
+            <!-- Header - Bara de Sus (Rând 0, Coloane 0-1) -->
+            <Border Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Classes="Panel" Padding="15,10" Margin="0,0,0,15">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                    <TextBox Grid.Column="0" Text="{Binding SearchQuery}" Watermark="Cauta in fisiere (ex: punch, reese)..." VerticalAlignment="Center"/>
 
-                <TextBox Grid.Column="1" Text="{Binding SearchQuery}" Watermark="Cauta in fisiere (ex: punch, reese)..." VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="25,0,0,0" Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Text="Ieșire Audio:" Foreground="#aaaaaa" VerticalAlignment="Center"/>
+                        <ComboBox ItemsSource="{Binding AvailableAudioDevices}" SelectedItem="{Binding SelectedAudioDevice}" Width="160" ToolTip.Tip="Alege placa de sunet" />
+                    </StackPanel>
 
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="25,0,0,0" Spacing="10" VerticalAlignment="Center">
-                    <TextBlock Text="Ieșire Audio:" Foreground="#aaaaaa" VerticalAlignment="Center"/>
-                    <ComboBox ItemsSource="{Binding AvailableAudioDevices}" SelectedItem="{Binding SelectedAudioDevice}" Width="160" ToolTip.Tip="Alege placa de sunet" />
-                </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="25,0,25,0" Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Text="Volum:" Foreground="#aaaaaa" VerticalAlignment="Center"/>
+                        <Slider Minimum="0" Maximum="1" Value="{Binding PlaybackVolume}" Width="100" VerticalAlignment="Center" Foreground="#4ea8de" ToolTip.Tip="Volum Redare"/>
+                    </StackPanel>
 
-                <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="25,0,25,0" Spacing="10" VerticalAlignment="Center">
-                    <TextBlock Text="Volum:" Foreground="#aaaaaa" VerticalAlignment="Center"/>
-                    <Slider Minimum="0" Maximum="1" Value="{Binding PlaybackVolume}" Width="100" VerticalAlignment="Center" Foreground="#4ea8de" ToolTip.Tip="Volum Redare"/>
-                </StackPanel>
-
-                <Button Grid.Column="4" Command="{Binding OpenExportOverlayCommand}" Content="Exportă Selecția" Classes="Accent"/>
-            </Grid>
-        </Border>
+                    <Button Grid.Column="3" Command="{Binding OpenExportOverlayCommand}" Content="Exportă Selecția" Classes="Accent"/>
+                </Grid>
+            </Border>
 
         <!-- Sidebar Filtre & Actiuni (Rând 1, Coloana 0) -->
         <Border Grid.Row="1" Grid.Column="0" Classes="Panel" Padding="20" Margin="0,0,15,0">
@@ -297,8 +297,9 @@
                 </ListBox.ItemTemplate>
             </ListBox>
         </Border>
+        </Grid>
 
-        <!-- Export Overlay -->
+        <!-- Export Overlay (Afișat deasupra interfeței principale) -->
         <Border Background="#B2000000" IsVisible="{Binding IsExportOverlayVisible}" ZIndex="100">
             <Border Classes="Panel" Padding="30" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="450">
                 <StackPanel Spacing="20">
