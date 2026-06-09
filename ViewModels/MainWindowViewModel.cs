@@ -139,6 +139,8 @@ public partial class MainWindowViewModel : ViewModelBase
         _showOnlyFavorites = false;
         _exportDestinationPath = string.Empty;
         _exportPrefix = string.Empty;
+        _searchQuery = string.Empty;
+        _selectedCategoryFilter = "Toate";
 
         UpdateAvailableCategories();
         LoadSavedDirectories();

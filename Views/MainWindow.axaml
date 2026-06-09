@@ -166,56 +166,56 @@
                     <Border Padding="20">
                         <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto">
 
-                    <TextBlock Grid.Row="0" Text="MANAGEMENT FOLDERE" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,0,0,15"/>
+                            <TextBlock Grid.Row="0" Text="MANAGEMENT FOLDERE" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,0,0,15"/>
 
-                    <Grid Grid.Row="1" ColumnDefinitions="*, Auto" Margin="0,0,0,10">
-                        <TextBox Grid.Column="0" Text="{Binding TargetDirectoryPath}" Watermark="Alege un folder..." Margin="0,0,10,0" IsReadOnly="True"/>
-                        <Button Grid.Column="1" Click="OnBrowseFolderClicked" Content="📂" ToolTip.Tip="Alege un folder din PC" Padding="10,6"/>
-                    </Grid>
+                            <Grid Grid.Row="1" ColumnDefinitions="*, Auto" Margin="0,0,0,10">
+                                <TextBox Grid.Column="0" Text="{Binding TargetDirectoryPath}" Watermark="Alege un folder..." Margin="0,0,10,0" IsReadOnly="True"/>
+                                <Button Grid.Column="1" Click="OnBrowseFolderClicked" Content="📂" ToolTip.Tip="Alege un folder din PC" Padding="10,6"/>
+                            </Grid>
 
-                    <Button Grid.Row="2" Command="{Binding ScanDirectoryCommand}" Content="Scanează Directorul" Classes="Accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,0,30"/>
+                            <Button Grid.Row="2" Command="{Binding ScanDirectoryCommand}" Content="Scanează Directorul" Classes="Accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,0,30"/>
 
-                    <TextBlock Grid.Row="3" Text="FILTRE CĂUTARE" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,0,0,15"/>
+                            <TextBlock Grid.Row="3" Text="FILTRE CĂUTARE" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,0,0,15"/>
 
-                    <StackPanel Grid.Row="4" Spacing="15">
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="Domeniu de categorii:" Foreground="#aaaaaa" FontSize="12"/>
-                            <WrapPanel Orientation="Horizontal">
-                                <CheckBox IsChecked="{Binding FilterGroupMusic}" Content="Music Production" Foreground="White" Margin="0,0,10,0"/>
-                                <CheckBox IsChecked="{Binding FilterGroupGameDev}" Content="Game Dev" Foreground="White" Margin="0,0,10,0"/>
-                                <CheckBox IsChecked="{Binding FilterGroupAppDev}" Content="App/UI Dev" Foreground="White"/>
-                            </WrapPanel>
-                        </StackPanel>
+                            <StackPanel Grid.Row="4" Spacing="15">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Domeniu de categorii:" Foreground="#aaaaaa" FontSize="12"/>
+                                    <WrapPanel Orientation="Horizontal">
+                                        <CheckBox IsChecked="{Binding FilterGroupMusic}" Content="Music Production" Foreground="White" Margin="0,0,10,0"/>
+                                        <CheckBox IsChecked="{Binding FilterGroupGameDev}" Content="Game Dev" Foreground="White" Margin="0,0,10,0"/>
+                                        <CheckBox IsChecked="{Binding FilterGroupAppDev}" Content="App/UI Dev" Foreground="White"/>
+                                    </WrapPanel>
+                                </StackPanel>
 
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="Categorie:" Foreground="#aaaaaa" FontSize="12"/>
-                            <ComboBox ItemsSource="{Binding AvailableCategories}" SelectedItem="{Binding SelectedCategoryFilter}" HorizontalAlignment="Stretch"/>
-                        </StackPanel>
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Categorie:" Foreground="#aaaaaa" FontSize="12"/>
+                                    <ComboBox ItemsSource="{Binding AvailableCategories}" SelectedItem="{Binding SelectedCategoryFilter}" HorizontalAlignment="Stretch"/>
+                                </StackPanel>
 
-                        <Grid ColumnDefinitions="*, *">
-                            <StackPanel Grid.Column="0" Spacing="5" Margin="0,0,5,0">
-                                <TextBlock Text="BPM:" Foreground="#aaaaaa" FontSize="12"/>
-                                <TextBox Text="{Binding SearchBpm}" Watermark="ex: 174"/>
+                                <Grid ColumnDefinitions="*, *">
+                                    <StackPanel Grid.Column="0" Spacing="5" Margin="0,0,5,0">
+                                        <TextBlock Text="BPM:" Foreground="#aaaaaa" FontSize="12"/>
+                                        <TextBox Text="{Binding SearchBpm}" Watermark="ex: 174"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="5" Margin="5,0,0,0">
+                                        <TextBlock Text="Key:" Foreground="#aaaaaa" FontSize="12"/>
+                                        <TextBox Text="{Binding SearchKey}" Watermark="ex: Am"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="{Binding BpmTolerance, StringFormat='Toleranță BPM: ±{0}'}" Foreground="#aaaaaa" FontSize="12"/>
+                                    <Slider Minimum="0" Maximum="20" Value="{Binding BpmTolerance}" TickFrequency="1" IsSnapToTickEnabled="True" Foreground="#4ea8de"/>
+                                </StackPanel>
+
+                                <CheckBox IsChecked="{Binding ShowOnlyFavorites}" Content="Arată doar favoritele (⭐)" Foreground="White"/>
                             </StackPanel>
-                            <StackPanel Grid.Column="1" Spacing="5" Margin="5,0,0,0">
-                                <TextBlock Text="Key:" Foreground="#aaaaaa" FontSize="12"/>
-                                <TextBox Text="{Binding SearchKey}" Watermark="ex: Am"/>
-                            </StackPanel>
-                        </Grid>
 
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="{Binding BpmTolerance, StringFormat='Toleranță BPM: ±{0}'}" Foreground="#aaaaaa" FontSize="12"/>
-                            <Slider Minimum="0" Maximum="20" Value="{Binding BpmTolerance}" TickFrequency="1" IsSnapToTickEnabled="True" Foreground="#4ea8de"/>
-                        </StackPanel>
-
-                        <CheckBox IsChecked="{Binding ShowOnlyFavorites}" Content="Arată doar favoritele (⭐)" Foreground="White"/>
-                    </StackPanel>
-
-                    <TextBlock Grid.Row="5" Text="SELECȚIE &amp; ACȚIUNI" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,20,0,15"/>
-                    <Grid Grid.Row="6" ColumnDefinitions="*, Auto">
-                        <CheckBox Grid.Column="0" IsChecked="{Binding IsAllSelected}" Content="Selectează tot" Foreground="White" VerticalAlignment="Center"/>
-                        <Button Grid.Column="1" Command="{Binding ClearAllSamplesCommand}" Content="🗑️ Șterge Tot" Classes="Icon" Foreground="Salmon" ToolTip.Tip="Golește toată lista" VerticalAlignment="Center"/>
-                    </Grid>
+                            <TextBlock Grid.Row="5" Text="SELECȚIE &amp; ACȚIUNI" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,20,0,15"/>
+                            <Grid Grid.Row="6" ColumnDefinitions="*, Auto">
+                                <CheckBox Grid.Column="0" IsChecked="{Binding IsAllSelected}" Content="Selectează tot" Foreground="White" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Command="{Binding ClearAllSamplesCommand}" Content="🗑️ Șterge Tot" Classes="Icon" Foreground="Salmon" ToolTip.Tip="Golește toată lista" VerticalAlignment="Center"/>
+                            </Grid>
 
                         </Grid>
                     </Border>
@@ -232,7 +232,7 @@
                                     <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,15,0" ToolTip.Tip="Selectează pentru export"/>
 
                                     <Button Grid.Column="1" Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).PlayAudioCommand}" CommandParameter="{Binding}" Foreground="#4ea8de" Margin="0,0,5,0">
-                                    <TextBlock Text="{Binding PlayIcon}" FontSize="18" FontWeight="Bold"/>
+                                        <TextBlock Text="{Binding PlayIcon}" FontSize="18" FontWeight="Bold"/>
                                     </Button>
 
                                     <Button Grid.Column="2" Classes="Icon FavoriteBtn" Classes.active="{Binding IsFavorite}" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleFavoriteCommand}" CommandParameter="{Binding}" Margin="0,0,15,0">
