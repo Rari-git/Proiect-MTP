@@ -71,6 +71,19 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isAllSelected;
 
+    [ObservableProperty]
+    private bool _filterGroupMusic = true;
+
+    [ObservableProperty]
+    private bool _filterGroupGameDev = true;
+
+    [ObservableProperty]
+    private bool _filterGroupAppDev = true;
+
+    partial void OnFilterGroupMusicChanged(bool value) => UpdateAvailableCategories();
+    partial void OnFilterGroupGameDevChanged(bool value) => UpdateAvailableCategories();
+    partial void OnFilterGroupAppDevChanged(bool value) => UpdateAvailableCategories();
+
     partial void OnIsAllSelectedChanged(bool value)
     {
         foreach (var sample in DisplayedSamples)
@@ -83,11 +96,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         _allScannedSamples = new List<AudioSample>();
         _displayedSamples = new ObservableCollection<AudioSample>();
-
-        _availableCategories = new ObservableCollection<string>
-        {
-            "Toate", "Kick", "Snare / Clap", "Hi-Hat", "Bass", "Drum Loop", "Atmosphere", "FX", "Vocal", "Uncategorized"
-        };
+        _availableCategories = new ObservableCollection<string>();
 
         _scannerService = new DirectoryScannerService();
         _playbackService = new AudioPlaybackService();
@@ -104,13 +113,51 @@ public partial class MainWindowViewModel : ViewModelBase
 
         _playbackVolume = 0.7;
         _targetDirectoryPath = string.Empty;
-        _searchQuery = string.Empty;
-        _selectedCategoryFilter = "Toate";
         _showOnlyFavorites = false;
         _exportDestinationPath = string.Empty;
         _exportPrefix = string.Empty;
 
+        UpdateAvailableCategories();
         LoadSavedDirectories();
+    }
+
+    private void UpdateAvailableCategories()
+    {
+        var currentSelection = SelectedCategoryFilter;
+        
+        AvailableCategories.Clear();
+        AvailableCategories.Add("Toate");
+
+        if (FilterGroupMusic)
+        {
+            foreach (var subCategory in DirectoryScannerService.CategoriiContextuale["Music Production"].Keys)
+            {
+                AvailableCategories.Add(subCategory);
+            }
+        }
+        if (FilterGroupGameDev)
+        {
+            foreach (var subCategory in DirectoryScannerService.CategoriiContextuale["Game Dev"].Keys)
+            {
+                AvailableCategories.Add(subCategory);
+            }
+        }
+        if (FilterGroupAppDev)
+        {
+            foreach (var subCategory in DirectoryScannerService.CategoriiContextuale["App/UI Dev"].Keys)
+            {
+                AvailableCategories.Add(subCategory);
+            }
+        }
+
+        AvailableCategories.Add("Uncategorized");
+
+        // Păstrăm categoria selectată dacă încă mai există în listă, altfel resetăm la "Toate"
+        SelectedCategoryFilter = (!string.IsNullOrEmpty(currentSelection) && AvailableCategories.Contains(currentSelection)) 
+                                 ? currentSelection 
+                                 : "Toate";
+        
+        ApplyFilters();
     }
 
     private void LoadSavedDirectories()
@@ -156,9 +203,10 @@ public partial class MainWindowViewModel : ViewModelBase
 
             _ = System.Threading.Tasks.Task.Run(async () => 
             {
-                bool isOneShot = file.Category == "Kick" || file.Category == "Snare / Clap" || file.Category == "Hi-Hat" || file.Category == "FX";
+                // Calculăm BPM doar pentru categoria "Loops". Pentru restul, este 0.
+                bool shouldCalculateBpm = file.Category == "Loops";
                 
-                var (bpm, key) = await _analysisService.AnalyzeAudioAsync(file.FullFilePath, !isOneShot);
+                var (bpm, key) = await _analysisService.AnalyzeAudioAsync(file.FullFilePath, shouldCalculateBpm);
                 
                 Dispatcher.UIThread.Post(() =>
                 {
@@ -357,6 +405,11 @@ public partial class MainWindowViewModel : ViewModelBase
         if (!string.IsNullOrEmpty(SelectedCategoryFilter) && SelectedCategoryFilter != "Toate")
         {
             filteredList = filteredList.Where(sample => sample.Category == SelectedCategoryFilter);
+        }
+        else
+        {
+            // Dacă este pe "Toate", afișăm doar sample-urile din grupurile bifate deasupra
+            filteredList = filteredList.Where(sample => AvailableCategories.Contains(sample.Category));
         }
 
         if (!string.IsNullOrWhiteSpace(SearchBpm) && int.TryParse(SearchBpm, out int targetBpm))

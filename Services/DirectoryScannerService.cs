@@ -9,28 +9,33 @@ namespace ResonanceVault.Services;
 
 public class DirectoryScannerService
 {
-    private readonly Dictionary<string, List<string>> _categoryKeywords;
-    private readonly List<string> _loopOrBreakKeywords;
+    // Structura ierarhică pentru o clasificare contextuală avansată.
+    public static readonly Dictionary<string, Dictionary<string, List<string>>> CategoriiContextuale = new()
+    {
+        { "Music Production", new() {
+            // Prioritizăm loop-urile pentru a le separa de one-shots
+            { "Loops", new() { "loop", "break", "pattern", "full", "bpm" } },
+            { "Drums", new() { "kick", "snare", "clap", "hat", "cymbal", "perc" } },
+            { "Bass", new() { "bass", "808", "sub", "reese" } },
+            { "FX", new() { "fx", "impact", "sweep", "noise" } },
+            { "Vocals", new() { "vocal", "vox", "chant" } }
+        }},
+        { "Game Dev", new() {
+            { "Combat", new() { "hit", "sword", "gun", "explosion" } },
+            { "Movement", new() { "jump", "run", "step", "footstep", "land" } },
+            { "Items", new() { "pickup", "coin", "powerup", "chest" } },
+            { "Environment", new() { "wind", "rain", "cave", "fire", "nature", "ambient" } }
+        }},
+        { "App/UI Dev", new() {
+            { "Interactions", new() { "click", "hover", "tap", "swipe", "ui_" } },
+            { "Notifications", new() { "success", "error", "alert", "notification", "ding" } },
+            { "System", new() { "startup", "shutdown", "load", "refresh", "keyboard", "system" } }
+        }}
+    };
 
     public DirectoryScannerService()
     {
-        // Cuvinte cheie care indică un loop sau un break și care au prioritate.
-        _loopOrBreakKeywords = new List<string>
-        {
-            "loop", "bpm", "break", "pattern", "full"
-        };
-
-        // Cuvinte cheie pentru sample-uri one-shot și alte categorii.
-        _categoryKeywords = new Dictionary<string, List<string>>
-        {
-            { "Kick", new List<string> { "kick" } },
-            { "Snare / Clap", new List<string> { "snare", "clap" } },
-            { "Hi-Hat", new List<string> { "hat", "cymbal" } },
-            { "Bass", new List<string> { "bass", "808", "reese" } },
-            { "Atmosphere", new List<string> { "pad", "atmos" } },
-            { "FX", new List<string> { "fx", "sweep", "impact" } },
-            { "Vocal", new List<string> { "vocal", "vox" } }
-        };
+        // Constructorul este acum gol, deoarece logica este centralizată în dicționarul static.
     }
 
     public List<AudioSample> ScanDirectory(string targetDirectory)
@@ -68,22 +73,20 @@ public class DirectoryScannerService
     {
         var normalizedName = fileName.ToLowerInvariant();
 
-        // 1. Prioritizează loop-urile și break-urile. Dacă numele fișierului conține unul dintre aceste cuvinte, este 'Drum Loop'.
-        if (_loopOrBreakKeywords.Any(keyword => normalizedName.Contains(keyword)))
+        // Iterăm prin noua structură ierarhică pentru a găsi prima potrivire.
+        // Ordinea din dicționar contează (ex: "Loops" este verificat înainte de "Drums").
+        foreach (var mainContext in CategoriiContextuale.Values)
         {
-            return "Drum Loop";
-        }
-
-        // 2. Dacă nu este un loop, verifică celelalte categorii.
-        foreach (var categoryPair in _categoryKeywords)
-        {
-            if (categoryPair.Value.Any(keyword => normalizedName.Contains(keyword)))
+            foreach (var subCategory in mainContext)
             {
-                return categoryPair.Key;
+                if (subCategory.Value.Any(keyword => normalizedName.Contains(keyword)))
+                {
+                    return subCategory.Key; // Returnează numele sub-categoriei, ex: "Drums", "Combat"
+                }
             }
         }
 
-        // 3. Dacă nu se găsește nicio categorie, este neclasificat.
+        // Dacă nu se găsește nicio potrivire, fișierul este neclasificat.
         return "Uncategorized";
     }
 
