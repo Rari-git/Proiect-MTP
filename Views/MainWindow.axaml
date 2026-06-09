@@ -74,6 +74,23 @@
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
 
+        <!-- Stil Personalizat pentru Butonul de Favorite (Vector) -->
+        <Style Selector="Button.FavoriteBtn Path">
+            <Setter Property="Fill" Value="Transparent"/>
+            <Setter Property="Stroke" Value="#777777"/>
+            <Setter Property="StrokeThickness" Value="1.5"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Fill" Duration="0:0:0.2"/>
+                    <BrushTransition Property="Stroke" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.FavoriteBtn.active Path">
+            <Setter Property="Fill" Value="#DED522"/>
+            <Setter Property="Stroke" Value="#DED522"/>
+        </Style>
+
         <!-- Stil Personalizat pentru ListBoxItem -->
         <Style Selector="ListBoxItem">
             <Setter Property="Background" Value="Transparent"/>
@@ -195,8 +212,10 @@
                                     <TextBlock Text="▶" FontSize="18" FontWeight="Bold"/>
                                 </Button>
 
-                                <Button Grid.Column="2" Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleFavoriteCommand}" CommandParameter="{Binding}" Foreground="#eebeca" Margin="0,0,15,0">
-                                    <TextBlock Text="{Binding StarIcon}" FontSize="20"/>
+                                <Button Grid.Column="2" Classes="Icon FavoriteBtn" Classes.active="{Binding IsFavorite}" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleFavoriteCommand}" CommandParameter="{Binding}" Margin="0,0,15,0">
+                                    <Viewbox Width="20" Height="20">
+                                        <Path Data="M 12 17.27 L 18.18 21 L 16.54 13.97 L 22 9.24 L 14.81 8.63 L 12 2 L 9.19 8.63 L 2 9.24 L 7.46 13.97 L 5.82 21 Z"/>
+                                    </Viewbox>
                                 </Button>
 
                                 <StackPanel Grid.Column="3" VerticalAlignment="Center">

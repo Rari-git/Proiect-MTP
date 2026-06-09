@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿﻿using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.Generic;
 
 namespace ResonanceVault.Models;
@@ -35,18 +35,8 @@ public partial class AudioSample : ObservableObject
     [ObservableProperty]
     private bool _isSelected;
 
+    [ObservableProperty]
     private bool _isFavorite;
-    public bool IsFavorite
-    {
-        get => _isFavorite;
-        set
-        {
-            SetProperty(ref _isFavorite, value);
-            OnPropertyChanged(nameof(StarIcon));
-        }
-    }
-
-    public string StarIcon => IsFavorite ? "⭐" : "☆";
 
     public AudioSample(string fileName, string fullFilePath)
     {
