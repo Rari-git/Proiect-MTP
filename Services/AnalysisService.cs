@@ -20,7 +20,7 @@ public class AnalysisService
     /// </summary>
     /// <param name="filePath">The full path to the audio file.</param>
     /// <returns>A tuple containing the detected BPM (int) and Key (string).</returns>
-    public async Task<(int Bpm, string Key)> AnalyzeAudioAsync(string filePath)
+    public async Task<(int Bpm, string Key)> AnalyzeAudioAsync(string filePath, bool calculateBpm = true)
     {
         return await Task.Run(() =>
         {
@@ -35,7 +35,10 @@ public class AnalysisService
             try
             {
                 // Detect BPM using actual DSP
-                bpm = DetectBpmReal(filePath);
+                if (calculateBpm)
+                {
+                    bpm = DetectBpmReal(filePath);
+                }
 
                 // For Key, we keep a simulated value for now as chromagram extraction is 
                 // significantly more complex and requires large mapping tables.

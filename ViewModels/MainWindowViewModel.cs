@@ -156,7 +156,9 @@ public partial class MainWindowViewModel : ViewModelBase
 
             _ = System.Threading.Tasks.Task.Run(async () => 
             {
-                var (bpm, key) = await _analysisService.AnalyzeAudioAsync(file.FullFilePath);
+                bool isOneShot = file.Category == "Kick" || file.Category == "Snare / Clap" || file.Category == "Hi-Hat" || file.Category == "FX";
+                
+                var (bpm, key) = await _analysisService.AnalyzeAudioAsync(file.FullFilePath, !isOneShot);
                 
                 Dispatcher.UIThread.Post(() =>
                 {
@@ -359,7 +361,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         if (!string.IsNullOrWhiteSpace(SearchBpm) && int.TryParse(SearchBpm, out int targetBpm))
         {
-            filteredList = filteredList.Where(sample => Math.Abs(sample.Bpm - targetBpm) <= BpmTolerance);
+            filteredList = filteredList.Where(sample => sample.Bpm > 0 && Math.Abs(sample.Bpm - targetBpm) <= BpmTolerance);
         }
 
         if (!string.IsNullOrWhiteSpace(SearchKey))
