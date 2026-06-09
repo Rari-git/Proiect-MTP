@@ -52,7 +52,7 @@
                     FontWeight="SemiBold"/>
         </Grid>
 
-        <Grid Grid.Row="2" ColumnDefinitions="*, Auto, Auto" Margin="15, 15, 15, 0">
+        <Grid Grid.Row="2" ColumnDefinitions="*, Auto, Auto, Auto, Auto" Margin="15, 15, 15, 0">
             <TextBox Grid.Column="0" 
                      Text="{Binding SearchQuery}" 
                      Watermark="Cauta in fisiere (ex: punch, reese)..." 
@@ -63,16 +63,35 @@
                       ItemsSource="{Binding AvailableCategories}"
                       SelectedItem="{Binding SelectedCategoryFilter}"
                       Margin="10,0,0,0"
-                      Width="150"
+                      Width="120"
                       Background="#2d2d30"
                       Foreground="White"/>
 
-            <CheckBox Grid.Column="2" 
+            <ComboBox Grid.Column="2" 
+                      ItemsSource="{Binding AvailableAudioDevices}"
+                      SelectedItem="{Binding SelectedAudioDevice}"
+                      Margin="10,0,0,0"
+                      Width="180"
+                      Background="#2d2d30"
+                      Foreground="White"
+                      ToolTip.Tip="Alege placa de sunet"/>
+
+            <Slider Grid.Column="3" 
+                    Minimum="0" 
+                    Maximum="1" 
+                    Value="{Binding PlaybackVolume}"
+                    Width="100" 
+                    Margin="15,0,0,0" 
+                    VerticalAlignment="Center"
+                    ToolTip.Tip="Volum Redare"/>
+
+            <CheckBox Grid.Column="4" 
                       IsChecked="{Binding ShowOnlyFavorites}" 
-                      Content="Doar Favorite ⭐" 
+                      Content="⭐" 
                       Margin="15,0,0,0" 
                       Foreground="White"
-                      VerticalAlignment="Center"/>
+                      VerticalAlignment="Center"
+                      ToolTip.Tip="Arata doar favoritele"/>
         </Grid>
 
         <ListBox Grid.Row="3" 

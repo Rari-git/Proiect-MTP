@@ -23,6 +23,9 @@ public partial class MainWindowViewModel : ViewModelBase
     private ObservableCollection<string> _availableCategories;
 
     [ObservableProperty]
+    private ObservableCollection<AudioDevice> _availableAudioDevices;
+
+    [ObservableProperty]
     private string _targetDirectoryPath;
 
     [ObservableProperty]
@@ -32,15 +35,22 @@ public partial class MainWindowViewModel : ViewModelBase
     private string _selectedCategoryFilter;
 
     [ObservableProperty]
-    private bool _showOnlyFavorites;
+    private AudioSample? _selectedSample;
 
     [ObservableProperty]
-    private AudioSample _selectedSample;
+    private AudioDevice? _selectedAudioDevice;
+
+    [ObservableProperty]
+    private double _playbackVolume;
+
+    [ObservableProperty]
+    private bool _showOnlyFavorites;
 
     public MainWindowViewModel()
     {
         _allScannedSamples = new List<AudioSample>();
         _displayedSamples = new ObservableCollection<AudioSample>();
+        
         _availableCategories = new ObservableCollection<string> 
         { 
             "Toate", "Kick", "Snare / Clap", "Hi-Hat", "Bass", "Drum Loop", "Atmosphere", "FX", "Vocal", "Uncategorized" 
@@ -48,10 +58,16 @@ public partial class MainWindowViewModel : ViewModelBase
         
         _scannerService = new DirectoryScannerService();
         _playbackService = new AudioPlaybackService();
-        
         _configService = new AppConfigService();
         _currentConfig = _configService.LoadConfig();
         
+        _availableAudioDevices = new ObservableCollection<AudioDevice>(_playbackService.GetAvailableDevices());
+        if (_availableAudioDevices.Any())
+        {
+            SelectedAudioDevice = _availableAudioDevices.First();
+        }
+
+        _playbackVolume = 0.7;
         _targetDirectoryPath = string.Empty;
         _searchQuery = string.Empty;
         _selectedCategoryFilter = "Toate";
@@ -104,20 +120,20 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void PlayAudio(AudioSample sample)
-    {
-        if (sample != null)
-        {
-            _playbackService.PlayFile(sample.FullFilePath);
-        }
-    }
-
-    [RelayCommand]
     private void PlaySelectedAudio()
     {
         if (SelectedSample != null)
         {
-            _playbackService.PlayFile(SelectedSample.FullFilePath);
+            PlayAudio(SelectedSample);
+        }
+    }
+
+    [RelayCommand]
+    private void PlayAudio(AudioSample sample)
+    {
+        if (sample != null && SelectedAudioDevice != null)
+        {
+            _playbackService.PlayFile(sample.FullFilePath, SelectedAudioDevice.DeviceNumber, (float)PlaybackVolume);
         }
     }
 
@@ -145,6 +161,7 @@ public partial class MainWindowViewModel : ViewModelBase
         }
     }
 
+    partial void OnPlaybackVolumeChanged(double value) => _playbackService.SetVolume((float)value);
     partial void OnSearchQueryChanged(string value) => ApplyFilters();
     partial void OnSelectedCategoryFilterChanged(string value) => ApplyFilters();
     partial void OnShowOnlyFavoritesChanged(bool value) => ApplyFilters();
