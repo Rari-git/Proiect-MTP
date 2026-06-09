@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ResonanceVault.ViewModels"
         xmlns:conv="using:ResonanceVault.Converters"
+        xmlns:models="using:ResonanceVault.Models"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="500"
@@ -145,7 +146,7 @@
 
             <Border Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Classes="Panel" Padding="15,10" Margin="0,0,0,15">
                 <Grid ColumnDefinitions="*,Auto,Auto,Auto">
-                    <TextBox Grid.Column="0" Text="{Binding SearchQuery}" Watermark="Cauta in fisiere (ex: punch, reese)..." VerticalAlignment="Center"/>
+                    <TextBox Grid.Column="0" Text="{Binding SearchQuery}" PlaceholderText="Cauta in fisiere (ex: punch, reese)..." VerticalAlignment="Center"/>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="25,0,0,0" Spacing="10" VerticalAlignment="Center">
                         <TextBlock Text="Ieșire Audio:" Foreground="#aaaaaa" VerticalAlignment="Center"/>
@@ -169,7 +170,7 @@
                             <TextBlock Grid.Row="0" Text="MANAGEMENT FOLDERE" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,0,0,15"/>
 
                             <Grid Grid.Row="1" ColumnDefinitions="*, Auto" Margin="0,0,0,10">
-                                <TextBox Grid.Column="0" Text="{Binding TargetDirectoryPath}" Watermark="Alege un folder..." Margin="0,0,10,0" IsReadOnly="True"/>
+                                <TextBox Grid.Column="0" Text="{Binding TargetDirectoryPath}" PlaceholderText="Alege un folder..." Margin="0,0,10,0" IsReadOnly="True"/>
                                 <Button Grid.Column="1" Click="OnBrowseFolderClicked" Content="📂" ToolTip.Tip="Alege un folder din PC" Padding="10,6"/>
                             </Grid>
 
@@ -195,11 +196,11 @@
                                 <Grid ColumnDefinitions="*, *">
                                     <StackPanel Grid.Column="0" Spacing="5" Margin="0,0,5,0">
                                         <TextBlock Text="BPM:" Foreground="#aaaaaa" FontSize="12"/>
-                                        <TextBox Text="{Binding SearchBpm}" Watermark="ex: 174"/>
+                                        <TextBox Text="{Binding SearchBpm}" PlaceholderText="ex: 174"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Spacing="5" Margin="5,0,0,0">
                                         <TextBlock Text="Key:" Foreground="#aaaaaa" FontSize="12"/>
-                                        <TextBox Text="{Binding SearchKey}" Watermark="ex: Am"/>
+                                        <TextBox Text="{Binding SearchKey}" PlaceholderText="ex: Am"/>
                                     </StackPanel>
                                 </Grid>
 
@@ -225,7 +226,7 @@
             <Border Grid.Row="1" Grid.Column="1" Classes="Panel" Padding="15">
                 <ListBox ItemsSource="{Binding DisplayedSamples}" SelectedItem="{Binding SelectedSample}" Background="Transparent" BorderThickness="0" Padding="0,0,10,0">
                     <ListBox.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="models:AudioSample">
                             <Border Background="Transparent" PointerPressed="OnSamplePointerPressed">
                                 <Grid ColumnDefinitions="Auto, Auto, Auto, *, Auto, Auto, Auto">
 
@@ -311,7 +312,7 @@
 
                     <StackPanel Spacing="5">
                         <TextBlock Text="Prefix Fișiere:" Foreground="#aaaaaa"/>
-                        <TextBox Text="{Binding ExportPrefix}" Watermark="Ex: Kick, Bass..."/>
+                        <TextBox Text="{Binding ExportPrefix}" PlaceholderText="Ex: Kick, Bass..."/>
                     </StackPanel>
 
                     <Grid ColumnDefinitions="*, *" Margin="0,15,0,0">
