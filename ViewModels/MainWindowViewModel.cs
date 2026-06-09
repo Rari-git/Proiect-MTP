@@ -50,17 +50,17 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         _allScannedSamples = new List<AudioSample>();
         _displayedSamples = new ObservableCollection<AudioSample>();
-        
-        _availableCategories = new ObservableCollection<string> 
-        { 
-            "Toate", "Kick", "Snare / Clap", "Hi-Hat", "Bass", "Drum Loop", "Atmosphere", "FX", "Vocal", "Uncategorized" 
+
+        _availableCategories = new ObservableCollection<string>
+        {
+            "Toate", "Kick", "Snare / Clap", "Hi-Hat", "Bass", "Drum Loop", "Atmosphere", "FX", "Vocal", "Uncategorized"
         };
-        
+
         _scannerService = new DirectoryScannerService();
         _playbackService = new AudioPlaybackService();
         _configService = new AppConfigService();
         _currentConfig = _configService.LoadConfig();
-        
+
         _availableAudioDevices = new ObservableCollection<AudioDevice>(_playbackService.GetAvailableDevices());
         if (_availableAudioDevices.Any())
         {
@@ -92,17 +92,17 @@ public partial class MainWindowViewModel : ViewModelBase
 
         _currentConfig.ScannedDirectories.Add(TargetDirectoryPath);
         _configService.SaveConfig(_currentConfig);
-        
+
         ProcessDirectoryFiles(TargetDirectoryPath);
         ApplyFilters();
-        
+
         TargetDirectoryPath = string.Empty;
     }
 
     private void ProcessDirectoryFiles(string directoryPath)
     {
         var scannedFiles = _scannerService.ScanDirectory(directoryPath);
-        
+
         foreach (var file in scannedFiles)
         {
             if (_allScannedSamples.Any(s => s.FullFilePath == file.FullFilePath))
@@ -114,7 +114,7 @@ public partial class MainWindowViewModel : ViewModelBase
             {
                 file.IsFavorite = true;
             }
-            
+
             _allScannedSamples.Add(file);
         }
     }
@@ -143,7 +143,7 @@ public partial class MainWindowViewModel : ViewModelBase
         if (sample == null) return;
 
         sample.IsFavorite = !sample.IsFavorite;
-        
+
         if (sample.IsFavorite)
         {
             _currentConfig.FavoritePaths.Add(sample.FullFilePath);
@@ -179,7 +179,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         if (!string.IsNullOrWhiteSpace(SearchQuery))
         {
-            filteredList = filteredList.Where(sample => 
+            filteredList = filteredList.Where(sample =>
                 sample.FileName.Contains(SearchQuery, System.StringComparison.OrdinalIgnoreCase));
         }
 

@@ -13,7 +13,7 @@ public class AudioPlaybackService : IDisposable
     public List<AudioDevice> GetAvailableDevices()
     {
         var discoveredDevices = new List<AudioDevice>();
-        
+
         for (int n = -1; n < WaveOut.DeviceCount; n++)
         {
             var capabilities = WaveOut.GetCapabilities(n);
@@ -29,7 +29,7 @@ public class AudioPlaybackService : IDisposable
 
         _outputDevice = new WaveOutEvent { DeviceNumber = targetDeviceNumber };
         _audioFile = new AudioFileReader(fullFilePath) { Volume = playbackVolume };
-        
+
         _outputDevice.Init(_audioFile);
         _outputDevice.Play();
     }

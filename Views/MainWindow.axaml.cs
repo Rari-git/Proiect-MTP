@@ -34,7 +34,7 @@ public partial class MainWindow : Window
         if (selectedFolders != null && selectedFolders.Any())
         {
             var localFolderPath = selectedFolders[0].TryGetLocalPath();
-            
+
             if (localFolderPath != null && DataContext is MainWindowViewModel viewModel)
             {
                 viewModel.TargetDirectoryPath = localFolderPath;

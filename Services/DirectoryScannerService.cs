@@ -11,24 +11,26 @@ public class DirectoryScannerService
     public List<AudioSample> ScanDirectory(string targetDirectory)
     {
         var discoveredSamples = new List<AudioSample>();
-        
+
         if (!Directory.Exists(targetDirectory))
         {
             return discoveredSamples;
         }
 
         var audioFiles = Directory.GetFiles(targetDirectory, "*.*", SearchOption.AllDirectories);
+        var waveformService = new WaveformService();
 
         foreach (var filePath in audioFiles)
         {
-            if (filePath.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) || 
+            if (filePath.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) ||
                 filePath.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase))
             {
                 var fileName = Path.GetFileName(filePath);
                 var newSample = new AudioSample(fileName, filePath);
-                
+
                 newSample.Category = DetermineAudioCategory(fileName);
                 newSample.FormattedDuration = GetAudioDuration(filePath);
+                newSample.WaveformPeaks = waveformService.GetWaveformPeaks(filePath, 50);
 
                 discoveredSamples.Add(newSample);
             }
@@ -64,7 +66,7 @@ public class DirectoryScannerService
             {
                 return $"{time.TotalMilliseconds:F0} ms";
             }
-            
+
             if (time.TotalMinutes < 1)
             {
                 return $"{time.TotalSeconds:F2} s";
