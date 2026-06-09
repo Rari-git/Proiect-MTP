@@ -9,7 +9,7 @@
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/avalonia-logo.ico"
         Title="ResonanceVault"
-        Background="#1e1e1e">
+        Background="#121212">
 
     <Design.DataContext>
         <vm:MainWindowViewModel/>
@@ -23,246 +23,200 @@
         <KeyBinding Gesture="Space" Command="{Binding PlaySelectedAudioCommand}" />
     </Window.KeyBindings>
 
-    <Grid>
-        <Grid RowDefinitions="Auto, Auto, Auto, *">
+    <Window.Styles>
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Background" Value="#2a2a2a"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.2"/>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3a3a3a"/>
+        </Style>
 
-            <Border Grid.Row="0" Background="#2d2d30" Padding="20">
-                <TextBlock Text="ResonanceVault"
-                           Foreground="White"
-                           FontSize="22"
-                           FontWeight="Bold"/>
-            </Border>
+        <Style Selector="Button.Accent">
+            <Setter Property="Background" Value="#4ea8de"/>
+            <Setter Property="Foreground" Value="#121212"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style Selector="Button.Accent:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3a8bc2"/>
+        </Style>
 
-            <Grid Grid.Row="1" ColumnDefinitions="*, Auto, Auto, Auto, Auto" Margin="15, 15, 15, 0">
-                <TextBox Grid.Column="0"
-                         Text="{Binding TargetDirectoryPath}"
-                         PlaceholderText="Introdu calea catre folder cu sunete..."
-                         VerticalAlignment="Center"
-                         Background="#333337"
-                         Foreground="White"/>
+        <Style Selector="Button.Icon">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="8"/>
+        </Style>
+        <Style Selector="Button.Icon:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2a2a2a"/>
+        </Style>
 
-                <Button Grid.Column="1"
-                        Click="OnBrowseFolderClicked"
-                        Content="📂"
-                        Margin="10,0,0,0"
-                        Background="#333337"
-                        Foreground="White"
-                        ToolTip.Tip="Alege un folder din PC"/>
+        <Style Selector="TextBox, ComboBox">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Background" Value="#1e1e1e"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#333333"/>
+            <Setter Property="Padding" Value="10,6"/>
+        </Style>
 
-                <Button Grid.Column="2"
-                        Command="{Binding ScanDirectoryCommand}"
-                        Content="Scaneaza"
-                        Margin="10,0,0,0"
-                        Background="#4ea8de"
-                        Foreground="White"
-                        FontWeight="SemiBold"/>
+        <Style Selector="Border.Panel">
+            <Setter Property="Background" Value="#1e1e1e"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="BorderBrush" Value="#1e1e1e"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+    </Window.Styles>
 
-                <CheckBox Grid.Column="3"
-                          IsChecked="{Binding IsAllSelected}"
-                          Content="Selectează tot"
-                          Foreground="White"
-                          VerticalAlignment="Center"
-                          Margin="15,0,0,0"/>
+    <Grid Margin="15" RowDefinitions="Auto, *" ColumnDefinitions="300, *">
 
-                <Button Grid.Column="4"
-                        Command="{Binding OpenExportOverlayCommand}"
-                        Content="Exportă Selecția"
-                        Margin="15,0,0,0"
-                        Background="#9c88ff"
-                        Foreground="White"
-                        FontWeight="SemiBold"/>
+        <!-- Header - Bara de Sus (Rând 0, Coloane 0-1) -->
+        <Border Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Classes="Panel" Padding="15,10" Margin="0,0,0,15">
+            <Grid ColumnDefinitions="Auto, *, Auto, Auto, Auto">
+                <TextBlock Grid.Column="0" Text="ResonanceVault" Foreground="White" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,25,0"/>
+
+                <TextBox Grid.Column="1" Text="{Binding SearchQuery}" PlaceholderText="Cauta in fisiere (ex: punch, reese)..." VerticalAlignment="Center"/>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="25,0,0,0" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="Ieșire Audio:" Foreground="#aaaaaa" VerticalAlignment="Center"/>
+                    <ComboBox ItemsSource="{Binding AvailableAudioDevices}" SelectedItem="{Binding SelectedAudioDevice}" Width="160" ToolTip.Tip="Alege placa de sunet" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="25,0,25,0" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="Volum:" Foreground="#aaaaaa" VerticalAlignment="Center"/>
+                    <Slider Minimum="0" Maximum="1" Value="{Binding PlaybackVolume}" Width="100" VerticalAlignment="Center" Foreground="#4ea8de" ToolTip.Tip="Volum Redare"/>
+                </StackPanel>
+
+                <Button Grid.Column="4" Command="{Binding OpenExportOverlayCommand}" Content="Exportă Selecția" Classes="Accent"/>
             </Grid>
+        </Border>
 
-            <Grid Grid.Row="2" ColumnDefinitions="*, Auto, Auto, Auto, Auto" Margin="15, 15, 15, 0">
-                <TextBox Grid.Column="0"
-                         Text="{Binding SearchQuery}"
-                         PlaceholderText="Cauta in fisiere (ex: punch, reese)..."
-                         Background="#2d2d30"
-                         Foreground="White"/>
+        <!-- Sidebar Filtre & Actiuni (Rând 1, Coloana 0) -->
+        <Border Grid.Row="1" Grid.Column="0" Classes="Panel" Padding="20" Margin="0,0,15,0">
+            <Grid RowDefinitions="Auto, Auto, Auto, Auto, *, Auto, Auto">
+                
+                <TextBlock Grid.Row="0" Text="MANAGEMENT FOLDERE" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,0,0,15"/>
 
-                <ComboBox Grid.Column="1"
-                          ItemsSource="{Binding AvailableCategories}"
-                          SelectedItem="{Binding SelectedCategoryFilter}"
-                          Margin="10,0,0,0"
-                          Width="120"
-                          Background="#2d2d30"
-                          Foreground="White"/>
+                <Grid Grid.Row="1" ColumnDefinitions="*, Auto" Margin="0,0,0,10">
+                    <TextBox Grid.Column="0" Text="{Binding TargetDirectoryPath}" PlaceholderText="Alege un folder..." Margin="0,0,10,0" IsReadOnly="True"/>
+                    <Button Grid.Column="1" Click="OnBrowseFolderClicked" Content="📂" ToolTip.Tip="Alege un folder din PC" Padding="10,6"/>
+                </Grid>
 
-                <ComboBox Grid.Column="2"
-                          ItemsSource="{Binding AvailableAudioDevices}"
-                          SelectedItem="{Binding SelectedAudioDevice}"
-                          Margin="10,0,0,0"
-                          Width="180"
-                          Background="#2d2d30"
-                          Foreground="White"
-                          ToolTip.Tip="Alege placa de sunet"/>
+                <Button Grid.Row="2" Command="{Binding ScanDirectoryCommand}" Content="Scanează Directorul" Classes="Accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,0,30"/>
 
-                <Slider Grid.Column="3"
-                        Minimum="0"
-                        Maximum="1"
-                        Value="{Binding PlaybackVolume}"
-                        Width="100"
-                        Margin="15,0,0,0"
-                        VerticalAlignment="Center"
-                        ToolTip.Tip="Volum Redare"/>
+                <TextBlock Grid.Row="3" Text="FILTRE CĂUTARE" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,0,0,15"/>
 
-                <CheckBox Grid.Column="4"
-                          IsChecked="{Binding ShowOnlyFavorites}"
-                          Content="⭐"
-                          Margin="15,0,0,0"
-                          Foreground="White"
-                          VerticalAlignment="Center"
-                          ToolTip.Tip="Arata doar favoritele"/>
+                <StackPanel Grid.Row="4" Spacing="15">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Categorie:" Foreground="#aaaaaa" FontSize="12"/>
+                        <ComboBox ItemsSource="{Binding AvailableCategories}" SelectedItem="{Binding SelectedCategoryFilter}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+
+                    <CheckBox IsChecked="{Binding ShowOnlyFavorites}" Content="Arată doar favoritele (⭐)" Foreground="White"/>
+                </StackPanel>
+
+                <TextBlock Grid.Row="5" Text="SELECȚIE" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,20,0,15"/>
+                <CheckBox Grid.Row="6" IsChecked="{Binding IsAllSelected}" Content="Selectează tot" Foreground="White"/>
+                
             </Grid>
+        </Border>
 
-            <ListBox Grid.Row="3"
-                     ItemsSource="{Binding DisplayedSamples}"
-                     SelectedItem="{Binding SelectedSample}"
-                     Background="Transparent"
-                     Margin="15">
+        <!-- Zona Principală Conținut - Listă Sample-uri (Rând 1, Coloana 1) -->
+        <Border Grid.Row="1" Grid.Column="1" Classes="Panel" Padding="15">
+            <ListBox ItemsSource="{Binding DisplayedSamples}" SelectedItem="{Binding SelectedSample}" Background="Transparent" BorderThickness="0" Padding="0,0,10,0">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="#333337"
-                                CornerRadius="6"
-                                Padding="12"
-                                Margin="0, 0, 0, 8"
-                                PointerPressed="OnSamplePointerPressed">
+                        <Border Background="#121212" CornerRadius="8" Padding="12" Margin="0,0,0,8" PointerPressed="OnSamplePointerPressed">
                             <Grid ColumnDefinitions="Auto, Auto, Auto, *, Auto, Auto">
 
-                                <CheckBox Grid.Column="0"
-                                          IsChecked="{Binding IsSelected}"
-                                          VerticalAlignment="Center"
-                                          Margin="0,0,10,0"
-                                          ToolTip.Tip="Selectează pentru export"/>
+                                <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,15,0" ToolTip.Tip="Selectează pentru export"/>
 
-                                <Button Grid.Column="1"
-                                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).PlayAudioCommand}"
-                                        CommandParameter="{Binding}"
-                                        Background="Transparent"
-                                        Foreground="#4ea8de"
-                                        Margin="0,0,15,0"
-                                        VerticalAlignment="Center">
+                                <Button Grid.Column="1" Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).PlayAudioCommand}" CommandParameter="{Binding}" Foreground="#4ea8de" Margin="0,0,5,0">
                                     <TextBlock Text="▶" FontSize="18" FontWeight="Bold"/>
                                 </Button>
 
-                                <Button Grid.Column="2"
-                                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleFavoriteCommand}"
-                                        CommandParameter="{Binding}"
-                                        Background="Transparent"
-                                        Foreground="#eebeca"
-                                        Margin="0,0,15,0"
-                                        VerticalAlignment="Center">
+                                <Button Grid.Column="2" Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleFavoriteCommand}" CommandParameter="{Binding}" Foreground="#eebeca" Margin="0,0,15,0">
                                     <TextBlock Text="{Binding StarIcon}" FontSize="20"/>
                                 </Button>
 
                                 <StackPanel Grid.Column="3" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" IsVisible="{Binding IsRenaming}">
-                                        <TextBox Text="{Binding EditableName}"
-                                                 MinWidth="150"
-                                                 Height="28"
-                                                 Margin="0,0,5,0"
-                                                 VerticalAlignment="Center"/>
-                                        <Button Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ConfirmRenameCommand}"
-                                                CommandParameter="{Binding}"
-                                                Background="Transparent"
-                                                Foreground="LightGreen"
-                                                Content="✔️"
-                                                Padding="4"
-                                                Margin="0,0,2,0"
-                                                VerticalAlignment="Center"/>
-                                        <Button Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CancelRenameCommand}"
-                                                CommandParameter="{Binding}"
-                                                Background="Transparent"
-                                                Foreground="Salmon"
-                                                Content="❌"
-                                                Padding="4"
-                                                VerticalAlignment="Center"/>
+                                        <TextBox Text="{Binding EditableName}" MinWidth="150" Height="32" Margin="0,0,10,0"/>
+                                        <Button Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ConfirmRenameCommand}" CommandParameter="{Binding}" Foreground="LightGreen" Content="✔️"/>
+                                        <Button Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CancelRenameCommand}" CommandParameter="{Binding}" Foreground="Salmon" Content="❌"/>
                                     </StackPanel>
-                                    <StackPanel Orientation="Horizontal" IsVisible="{Binding !IsRenaming}">
-                                        <TextBlock Text="{Binding FileName}"
-                                                   Foreground="White"
-                                                   FontSize="14"
-                                                   FontWeight="SemiBold"
-                                                   VerticalAlignment="Center"/>
-                                        <Button Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).StartRenameCommand}"
-                                                CommandParameter="{Binding}"
-                                                Background="Transparent"
-                                                Foreground="#aaaaaa"
-                                                Content="✏️"
-                                                Padding="4"
-                                                Margin="5,0,0,0"
-                                                VerticalAlignment="Center"
-                                                ToolTip.Tip="Redenumire fisier"/>
-                                    </StackPanel>
-                                    <TextBlock Text="{Binding FullFilePath}"
-                                               Foreground="#777777"
-                                               FontSize="11"
-                                               Margin="0,4,0,0"/>
 
-                                    <ItemsControl ItemsSource="{Binding WaveformPeaks}" Height="20" Margin="0,4,0,0">
+                                    <StackPanel Orientation="Horizontal" IsVisible="{Binding !IsRenaming}">
+                                        <TextBlock Text="{Binding FileName}" Foreground="White" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <Button Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).StartRenameCommand}" CommandParameter="{Binding}" Foreground="#aaaaaa" Content="✏️" Margin="10,0,0,0" ToolTip.Tip="Redenumire fisier"/>
+                                    </StackPanel>
+
+                                    <TextBlock Text="{Binding FullFilePath}" Foreground="#777777" FontSize="11" Margin="0,4,0,0"/>
+
+                                    <ItemsControl ItemsSource="{Binding WaveformPeaks}" Height="24" Margin="0,6,0,0">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
-                                                <StackPanel Orientation="Horizontal" Spacing="1"/>
+                                                <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Bottom"/>
                                             </ItemsPanelTemplate>
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Rectangle Fill="#4ea8de" Width="2" Height="{Binding Converter={StaticResource PeakToHeightConverter}}"/>
+                                                <Rectangle Fill="#4ea8de" Width="2" Height="{Binding Converter={StaticResource PeakToHeightConverter}}" RadiusX="1" RadiusY="1"/>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-
                                 </StackPanel>
 
-                                <Border Grid.Column="4"
-                                        Background="#4ea8de"
-                                        CornerRadius="4"
-                                        Padding="8,4"
-                                        Margin="15,0"
-                                        VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Category}"
-                                               Foreground="#1e1e1e"
-                                               FontSize="12"
-                                               FontWeight="Bold"/>
+                                <Border Grid.Column="4" Background="#1e1e1e" BorderBrush="#333333" BorderThickness="1" CornerRadius="6" Padding="10,4" Margin="15,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Category}" Foreground="#4ea8de" FontSize="12" FontWeight="Bold"/>
                                 </Border>
 
                                 <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center" Spacing="15">
                                     <StackPanel Orientation="Horizontal" Spacing="4" ToolTip.Tip="BPM &amp; Key">
                                         <TextBlock Text="{Binding Bpm}" Foreground="#eebeca" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                        <TextBlock Text="BPM" Foreground="#aaaaaa" FontSize="10" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                        <TextBlock Text="BPM" Foreground="#aaaaaa" FontSize="10" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                         <TextBlock Text="{Binding Key}" Foreground="#4ea8de" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                     </StackPanel>
-                                    <TextBlock Text="{Binding FormattedDuration}"
-                                               Foreground="#aaaaaa"
-                                               FontSize="14"
-                                               VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding FormattedDuration}" Foreground="#aaaaaa" FontSize="14" VerticalAlignment="Center" Width="45" TextAlignment="Right"/>
                                 </StackPanel>
+
                             </Grid>
                         </Border>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-        </Grid>
+        </Border>
 
         <!-- Export Overlay -->
-        <Border Background="#80000000" IsVisible="{Binding IsExportOverlayVisible}" ZIndex="100">
-            <Border Background="#2d2d30" CornerRadius="8" Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="400">
-                <StackPanel Spacing="15">
-                    <TextBlock Text="Exportă Selecția" FontSize="18" FontWeight="Bold" Foreground="White" Margin="0,0,0,10"/>
+        <Border Background="#B2000000" IsVisible="{Binding IsExportOverlayVisible}" ZIndex="100">
+            <Border Classes="Panel" Padding="30" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="450">
+                <StackPanel Spacing="20">
+                    <TextBlock Text="Exportă Selecția" FontSize="20" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,10"/>
 
-                    <TextBlock Text="Folder Destinație:" Foreground="#aaaaaa"/>
-                    <Grid ColumnDefinitions="*, Auto">
-                        <TextBox Grid.Column="0" Text="{Binding ExportDestinationPath}" IsReadOnly="True" Background="#1e1e1e" Foreground="White"/>
-                        <Button Grid.Column="1" Content="Alege Folder" Click="OnBrowseExportFolderClicked" Margin="10,0,0,0" Background="#333337" Foreground="White"/>
-                    </Grid>
-
-                    <TextBlock Text="Prefix Fișiere:" Foreground="#aaaaaa" Margin="0,10,0,0"/>
-                    <TextBox Text="{Binding ExportPrefix}" Background="#1e1e1e" Foreground="White" PlaceholderText="Ex: Kick, Bass..."/>
-
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,20,0,0">
-                        <Button Command="{Binding CancelExportCommand}" Content="Anulează" Background="Transparent" Foreground="#aaaaaa"/>
-                        <Button Command="{Binding ConfirmExportCommand}" Content="Exportă" Background="#4ea8de" Foreground="White" FontWeight="SemiBold"/>
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Folder Destinație:" Foreground="#aaaaaa"/>
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBox Grid.Column="0" Text="{Binding ExportDestinationPath}" IsReadOnly="True" Margin="0,0,10,0"/>
+                            <Button Grid.Column="1" Content="Alege Folder" Click="OnBrowseExportFolderClicked" Padding="15,8"/>
+                        </Grid>
                     </StackPanel>
+
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Prefix Fișiere:" Foreground="#aaaaaa"/>
+                        <TextBox Text="{Binding ExportPrefix}" PlaceholderText="Ex: Kick, Bass..."/>
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*, *" Margin="0,15,0,0">
+                        <Button Grid.Column="0" Command="{Binding CancelExportCommand}" Content="Anulează" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,10,0"/>
+                        <Button Grid.Column="1" Command="{Binding ConfirmExportCommand}" Content="Exportă" Classes="Accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="10,0,0,0"/>
+                    </Grid>
                 </StackPanel>
             </Border>
         </Border>
