@@ -9,6 +9,9 @@ public class AudioPlaybackService : IDisposable
 {
     private WaveOutEvent? _outputDevice;
     private AudioFileReader? _audioFile;
+
+    public event EventHandler? PlaybackStopped;
+
     public List<AudioDevice> GetAvailableDevices()
     {
         var discoveredDevices = new List<AudioDevice>();
@@ -24,13 +27,19 @@ public class AudioPlaybackService : IDisposable
 
     public void PlayFile(string fullFilePath, int targetDeviceNumber, float playbackVolume)
     {
-        StopPlayback();
+        Stop();
 
         _outputDevice = new WaveOutEvent { DeviceNumber = targetDeviceNumber };
+        _outputDevice.PlaybackStopped += OnWaveOutPlaybackStopped;
         _audioFile = new AudioFileReader(fullFilePath) { Volume = playbackVolume };
 
         _outputDevice.Init(_audioFile);
         _outputDevice.Play();
+    }
+
+    private void OnWaveOutPlaybackStopped(object? sender, StoppedEventArgs e)
+    {
+        PlaybackStopped?.Invoke(this, EventArgs.Empty);
     }
 
     public void SetVolume(float newVolume)
@@ -41,10 +50,11 @@ public class AudioPlaybackService : IDisposable
         }
     }
 
-    public void StopPlayback()
+    public void Stop()
     {
         if (_outputDevice != null)
         {
+            _outputDevice.PlaybackStopped -= OnWaveOutPlaybackStopped;
             _outputDevice.Stop();
             _outputDevice.Dispose();
             _outputDevice = null;
@@ -59,6 +69,6 @@ public class AudioPlaybackService : IDisposable
 
     public void Dispose()
     {
-        StopPlayback();
+        Stop();
     }
 }

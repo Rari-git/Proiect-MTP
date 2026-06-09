@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -20,6 +20,8 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly AnalysisService _analysisService;
     private readonly ExportService _exportService;
     private AppConfig _currentConfig;
+    private AudioSample? _currentlyPlayingSample;
+    private bool _isPlaying;
 
     [ObservableProperty]
     private ObservableCollection<AudioSample> _displayedSamples;
@@ -110,6 +112,17 @@ public partial class MainWindowViewModel : ViewModelBase
 
         _scannerService = new DirectoryScannerService();
         _playbackService = new AudioPlaybackService();
+        _playbackService.PlaybackStopped += (s, e) =>
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                _isPlaying = false;
+                if (_currentlyPlayingSample != null)
+                {
+                    _currentlyPlayingSample.IsPlaying = false;
+                }
+            });
+        };
         _configService = new AppConfigService();
         _analysisService = new AnalysisService();
         _exportService = new ExportService();
@@ -239,7 +252,24 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (sample != null && SelectedAudioDevice != null)
         {
-            _playbackService.PlayFile(sample.FullFilePath, SelectedAudioDevice.DeviceNumber, (float)PlaybackVolume);
+            if (_currentlyPlayingSample == sample && _isPlaying)
+            {
+                _playbackService.Stop();
+                _isPlaying = false;
+                sample.IsPlaying = false;
+            }
+            else
+            {
+                if (_currentlyPlayingSample != null)
+                {
+                    _currentlyPlayingSample.IsPlaying = false;
+                }
+
+                _playbackService.PlayFile(sample.FullFilePath, SelectedAudioDevice.DeviceNumber, (float)PlaybackVolume);
+                _currentlyPlayingSample = sample;
+                _isPlaying = true;
+                sample.IsPlaying = true;
+            }
         }
     }
 

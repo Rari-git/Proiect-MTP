@@ -1,4 +1,4 @@
-﻿﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿﻿﻿﻿using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.Generic;
 
 namespace ResonanceVault.Models;
@@ -37,6 +37,16 @@ public partial class AudioSample : ObservableObject
 
     [ObservableProperty]
     private bool _isFavorite;
+
+    [ObservableProperty]
+    private bool _isPlaying;
+
+    partial void OnIsPlayingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(PlayIcon));
+    }
+
+    public string PlayIcon => IsPlaying ? "⏸" : "▶";
 
     public AudioSample(string fileName, string fullFilePath)
     {
