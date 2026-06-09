@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -55,6 +55,15 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty]
     private string _exportPrefix;
+
+    [ObservableProperty]
+    private string? _searchBpm;
+
+    [ObservableProperty]
+    private string? _searchKey;
+
+    [ObservableProperty]
+    private double _bpmTolerance = 5.0;
 
     [ObservableProperty]
     private bool _isExportOverlayVisible;
@@ -322,6 +331,9 @@ public partial class MainWindowViewModel : ViewModelBase
     partial void OnSearchQueryChanged(string value) => ApplyFilters();
     partial void OnSelectedCategoryFilterChanged(string value) => ApplyFilters();
     partial void OnShowOnlyFavoritesChanged(bool value) => ApplyFilters();
+    partial void OnSearchBpmChanged(string? value) => ApplyFilters();
+    partial void OnSearchKeyChanged(string? value) => ApplyFilters();
+    partial void OnBpmToleranceChanged(double value) => ApplyFilters();
 
     private void ApplyFilters()
     {
@@ -343,6 +355,17 @@ public partial class MainWindowViewModel : ViewModelBase
         if (!string.IsNullOrEmpty(SelectedCategoryFilter) && SelectedCategoryFilter != "Toate")
         {
             filteredList = filteredList.Where(sample => sample.Category == SelectedCategoryFilter);
+        }
+
+        if (!string.IsNullOrWhiteSpace(SearchBpm) && int.TryParse(SearchBpm, out int targetBpm))
+        {
+            filteredList = filteredList.Where(sample => Math.Abs(sample.Bpm - targetBpm) <= BpmTolerance);
+        }
+
+        if (!string.IsNullOrWhiteSpace(SearchKey))
+        {
+            var searchKeyClean = SearchKey.Trim();
+            filteredList = filteredList.Where(sample => !string.IsNullOrEmpty(sample.Key) && sample.Key.Contains(searchKeyClean, StringComparison.OrdinalIgnoreCase));
         }
 
         foreach (var sample in filteredList)

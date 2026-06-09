@@ -41,8 +41,8 @@ public class AnalysisService
                 // significantly more complex and requires large mapping tables.
                 int hash = filePath.GetHashCode();
                 string[] keys = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
-                string[] modes = { "maj", "min" };
-                key = $"{keys[Math.Abs(hash) % keys.Length]} {modes[(Math.Abs(hash) / 10) % 2]}";
+                string[] modes = { "", "m" };
+                key = $"{keys[Math.Abs(hash) % keys.Length]}{modes[(Math.Abs(hash) / 10) % 2]}";
             }
             catch (Exception ex)
             {
