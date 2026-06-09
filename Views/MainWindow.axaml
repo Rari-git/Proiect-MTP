@@ -122,8 +122,11 @@
                     <CheckBox IsChecked="{Binding ShowOnlyFavorites}" Content="Arată doar favoritele (⭐)" Foreground="White"/>
                 </StackPanel>
 
-                <TextBlock Grid.Row="5" Text="SELECȚIE" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,20,0,15"/>
-                <CheckBox Grid.Row="6" IsChecked="{Binding IsAllSelected}" Content="Selectează tot" Foreground="White"/>
+                <TextBlock Grid.Row="5" Text="SELECȚIE &amp; ACȚIUNI" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,20,0,15"/>
+                <Grid Grid.Row="6" ColumnDefinitions="*, Auto">
+                    <CheckBox Grid.Column="0" IsChecked="{Binding IsAllSelected}" Content="Selectează tot" Foreground="White" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Command="{Binding ClearAllSamplesCommand}" Content="🗑️ Șterge Tot" Classes="Icon" Foreground="Salmon" ToolTip.Tip="Golește toată lista" VerticalAlignment="Center"/>
+                </Grid>
                 
             </Grid>
         </Border>
@@ -134,7 +137,7 @@
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <Border Background="#121212" CornerRadius="8" Padding="12" Margin="0,0,0,8" PointerPressed="OnSamplePointerPressed">
-                            <Grid ColumnDefinitions="Auto, Auto, Auto, *, Auto, Auto">
+                            <Grid ColumnDefinitions="Auto, Auto, Auto, *, Auto, Auto, Auto">
 
                                 <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,15,0" ToolTip.Tip="Selectează pentru export"/>
 
@@ -186,6 +189,10 @@
                                     </StackPanel>
                                     <TextBlock Text="{Binding FormattedDuration}" Foreground="#aaaaaa" FontSize="14" VerticalAlignment="Center" Width="45" TextAlignment="Right"/>
                                 </StackPanel>
+
+                                <Button Grid.Column="6" Classes="Icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemoveSampleCommand}" CommandParameter="{Binding}" Foreground="Salmon" Margin="15,0,0,0" ToolTip.Tip="Elimină din listă">
+                                    <TextBlock Text="🗑️" FontSize="18"/>
+                                </Button>
 
                             </Grid>
                         </Border>

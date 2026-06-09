@@ -293,6 +293,31 @@ public partial class MainWindowViewModel : ViewModelBase
         IsExportOverlayVisible = false;
     }
 
+    [RelayCommand]
+    private void RemoveSample(AudioSample sample)
+    {
+        if (sample == null) return;
+
+        // Eliminăm din structura principală de date
+        if (_allScannedSamples.Contains(sample))
+        {
+            _allScannedSamples.Remove(sample);
+        }
+
+        // Eliminăm din colecția afișată în interfață
+        if (DisplayedSamples.Contains(sample))
+        {
+            DisplayedSamples.Remove(sample);
+        }
+    }
+
+    [RelayCommand]
+    private void ClearAllSamples()
+    {
+        _allScannedSamples.Clear();
+        DisplayedSamples.Clear();
+    }
+
     partial void OnPlaybackVolumeChanged(double value) => _playbackService.SetVolume((float)value);
     partial void OnSearchQueryChanged(string value) => ApplyFilters();
     partial void OnSelectedCategoryFilterChanged(string value) => ApplyFilters();
