@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using NAudio.Wave;
 using ResonanceVault.Models;
@@ -8,6 +9,30 @@ namespace ResonanceVault.Services;
 
 public class DirectoryScannerService
 {
+    private readonly Dictionary<string, List<string>> _categoryKeywords;
+    private readonly List<string> _loopOrBreakKeywords;
+
+    public DirectoryScannerService()
+    {
+        // Cuvinte cheie care indică un loop sau un break și care au prioritate.
+        _loopOrBreakKeywords = new List<string>
+        {
+            "loop", "bpm", "break", "pattern", "full"
+        };
+
+        // Cuvinte cheie pentru sample-uri one-shot și alte categorii.
+        _categoryKeywords = new Dictionary<string, List<string>>
+        {
+            { "Kick", new List<string> { "kick" } },
+            { "Snare / Clap", new List<string> { "snare", "clap" } },
+            { "Hi-Hat", new List<string> { "hat", "cymbal" } },
+            { "Bass", new List<string> { "bass", "808", "reese" } },
+            { "Atmosphere", new List<string> { "pad", "atmos" } },
+            { "FX", new List<string> { "fx", "sweep", "impact" } },
+            { "Vocal", new List<string> { "vocal", "vox" } }
+        };
+    }
+
     public List<AudioSample> ScanDirectory(string targetDirectory)
     {
         var discoveredSamples = new List<AudioSample>();
@@ -39,19 +64,26 @@ public class DirectoryScannerService
         return discoveredSamples;
     }
 
-    private string DetermineAudioCategory(string fileName)
+    private string DetermineAudioCategory(string fileName) 
     {
         var normalizedName = fileName.ToLowerInvariant();
 
-        if (normalizedName.Contains("kick")) return "Kick";
-        if (normalizedName.Contains("snare") || normalizedName.Contains("clap")) return "Snare / Clap";
-        if (normalizedName.Contains("hat") || normalizedName.Contains("cymbal")) return "Hi-Hat";
-        if (normalizedName.Contains("bass") || normalizedName.Contains("808") || normalizedName.Contains("reese")) return "Bass";
-        if (normalizedName.Contains("break") || normalizedName.Contains("loop")) return "Drum Loop";
-        if (normalizedName.Contains("pad") || normalizedName.Contains("atmos")) return "Atmosphere";
-        if (normalizedName.Contains("fx") || normalizedName.Contains("sweep") || normalizedName.Contains("impact")) return "FX";
-        if (normalizedName.Contains("vocal") || normalizedName.Contains("vox")) return "Vocal";
+        // 1. Prioritizează loop-urile și break-urile. Dacă numele fișierului conține unul dintre aceste cuvinte, este 'Drum Loop'.
+        if (_loopOrBreakKeywords.Any(keyword => normalizedName.Contains(keyword)))
+        {
+            return "Drum Loop";
+        }
 
+        // 2. Dacă nu este un loop, verifică celelalte categorii.
+        foreach (var categoryPair in _categoryKeywords)
+        {
+            if (categoryPair.Value.Any(keyword => normalizedName.Contains(keyword)))
+            {
+                return categoryPair.Key;
+            }
+        }
+
+        // 3. Dacă nu se găsește nicio categorie, este neclasificat.
         return "Uncategorized";
     }
 
