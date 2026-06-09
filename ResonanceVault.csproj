@@ -23,5 +23,6 @@
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.1" />
     <PackageReference Include="NAudio" Version="2.3.0" />
+    <PackageReference Include="NWaves" Version="0.9.6" />
   </ItemGroup>
 </Project>

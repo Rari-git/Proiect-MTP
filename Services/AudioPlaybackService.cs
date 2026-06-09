@@ -9,7 +9,6 @@ public class AudioPlaybackService : IDisposable
 {
     private WaveOutEvent? _outputDevice;
     private AudioFileReader? _audioFile;
-
     public List<AudioDevice> GetAvailableDevices()
     {
         var discoveredDevices = new List<AudioDevice>();

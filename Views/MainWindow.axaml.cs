@@ -42,6 +42,33 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void OnBrowseExportFolderClicked(object sender, RoutedEventArgs e)
+    {
+        var topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel == null)
+        {
+            return;
+        }
+
+        var folderPickerOptions = new FolderPickerOpenOptions
+        {
+            Title = "Alege folderul de export",
+            AllowMultiple = false
+        };
+
+        var selectedFolders = await topLevel.StorageProvider.OpenFolderPickerAsync(folderPickerOptions);
+
+        if (selectedFolders != null && selectedFolders.Any())
+        {
+            var localFolderPath = selectedFolders[0].TryGetLocalPath();
+
+            if (localFolderPath != null && DataContext is MainWindowViewModel viewModel)
+            {
+                viewModel.ExportDestinationPath = localFolderPath;
+            }
+        }
+    }
+
     private async void OnSamplePointerPressed(object sender, PointerPressedEventArgs e)
     {
         var control = sender as Control;

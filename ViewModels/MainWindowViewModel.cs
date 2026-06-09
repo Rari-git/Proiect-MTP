@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ResonanceVault.Models;
 using ResonanceVault.Services;
+using Avalonia.Threading;
 
 namespace ResonanceVault.ViewModels;
 
@@ -15,6 +16,8 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly DirectoryScannerService _scannerService;
     private readonly AudioPlaybackService _playbackService;
     private readonly AppConfigService _configService;
+    private readonly AnalysisService _analysisService;
+    private readonly ExportService _exportService;
     private AppConfig _currentConfig;
 
     [ObservableProperty]
@@ -47,6 +50,26 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private bool _showOnlyFavorites;
 
+    [ObservableProperty]
+    private string _exportDestinationPath;
+
+    [ObservableProperty]
+    private string _exportPrefix;
+
+    [ObservableProperty]
+    private bool _isExportOverlayVisible;
+
+    [ObservableProperty]
+    private bool _isAllSelected;
+
+    partial void OnIsAllSelectedChanged(bool value)
+    {
+        foreach (var sample in DisplayedSamples)
+        {
+            sample.IsSelected = value;
+        }
+    }
+
     public MainWindowViewModel()
     {
         _allScannedSamples = new List<AudioSample>();
@@ -60,6 +83,8 @@ public partial class MainWindowViewModel : ViewModelBase
         _scannerService = new DirectoryScannerService();
         _playbackService = new AudioPlaybackService();
         _configService = new AppConfigService();
+        _analysisService = new AnalysisService();
+        _exportService = new ExportService();
         _currentConfig = _configService.LoadConfig();
 
         _availableAudioDevices = new ObservableCollection<AudioDevice>(_playbackService.GetAvailableDevices());
@@ -73,6 +98,8 @@ public partial class MainWindowViewModel : ViewModelBase
         _searchQuery = string.Empty;
         _selectedCategoryFilter = "Toate";
         _showOnlyFavorites = false;
+        _exportDestinationPath = string.Empty;
+        _exportPrefix = string.Empty;
 
         LoadSavedDirectories();
     }
@@ -117,6 +144,17 @@ public partial class MainWindowViewModel : ViewModelBase
             }
 
             _allScannedSamples.Add(file);
+
+            _ = System.Threading.Tasks.Task.Run(async () => 
+            {
+                var (bpm, key) = await _analysisService.AnalyzeAudioAsync(file.FullFilePath);
+                
+                Dispatcher.UIThread.Post(() =>
+                {
+                    file.Bpm = bpm;
+                    file.Key = key;
+                });
+            });
         }
     }
 
@@ -160,6 +198,99 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             ApplyFilters();
         }
+    }
+
+    [RelayCommand]
+    private void StartRename(AudioSample sample)
+    {
+        if (sample == null) return;
+        sample.EditableName = System.IO.Path.GetFileNameWithoutExtension(sample.FileName);
+        sample.IsRenaming = true;
+    }
+
+    [RelayCommand]
+    private void ConfirmRename(AudioSample sample)
+    {
+        if (sample == null) return;
+
+        if (string.IsNullOrWhiteSpace(sample.EditableName) ||
+            sample.EditableName == System.IO.Path.GetFileNameWithoutExtension(sample.FileName))
+        {
+            sample.IsRenaming = false;
+            return;
+        }
+
+        try
+        {
+            var directory = System.IO.Path.GetDirectoryName(sample.FullFilePath);
+            var extension = System.IO.Path.GetExtension(sample.FileName);
+            var newFileName = sample.EditableName + extension;
+            
+            if (directory != null)
+            {
+                var newFilePath = System.IO.Path.Combine(directory, newFileName);
+
+                if (!System.IO.File.Exists(newFilePath))
+                {
+                    System.IO.File.Move(sample.FullFilePath, newFilePath);
+                    
+                    sample.FileName = newFileName;
+                    sample.FullFilePath = newFilePath;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error renaming file: " + ex.Message);
+        }
+        finally
+        {
+            sample.IsRenaming = false;
+        }
+    }
+
+    [RelayCommand]
+    private void CancelRename(AudioSample sample)
+    {
+        if (sample == null) return;
+        sample.IsRenaming = false;
+    }
+
+    [RelayCommand]
+    private void OpenExportOverlay()
+    {
+        if (_allScannedSamples.Any(s => s.IsSelected))
+        {
+            IsExportOverlayVisible = true;
+        }
+    }
+
+    [RelayCommand]
+    private void CancelExport()
+    {
+        IsExportOverlayVisible = false;
+    }
+
+    [RelayCommand]
+    private async System.Threading.Tasks.Task ConfirmExportAsync()
+    {
+        if (string.IsNullOrWhiteSpace(ExportDestinationPath) || string.IsNullOrWhiteSpace(ExportPrefix))
+        {
+            return;
+        }
+
+        var selectedSamples = _allScannedSamples.Where(s => s.IsSelected).ToList();
+        if (selectedSamples.Any())
+        {
+            await _exportService.ExportFilesAsync(selectedSamples, ExportDestinationPath, ExportPrefix);
+        }
+
+        foreach (var sample in selectedSamples)
+        {
+            sample.IsSelected = false;
+        }
+
+        IsExportOverlayVisible = false;
     }
 
     partial void OnPlaybackVolumeChanged(double value) => _playbackService.SetVolume((float)value);
