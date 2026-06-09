@@ -161,8 +161,10 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Row="1" Grid.Column="0" Classes="Panel" Padding="20" Margin="0,0,15,0">
-                <Grid RowDefinitions="Auto, Auto, Auto, Auto, *, Auto, Auto">
+            <Border Grid.Row="1" Grid.Column="0" Classes="Panel" Margin="0,0,15,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Padding="20">
+                        <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto">
 
                     <TextBlock Grid.Row="0" Text="MANAGEMENT FOLDERE" Foreground="#4ea8de" FontWeight="Bold" FontSize="12" Margin="0,0,0,15"/>
 
@@ -215,7 +217,9 @@
                         <Button Grid.Column="1" Command="{Binding ClearAllSamplesCommand}" Content="🗑️ Șterge Tot" Classes="Icon" Foreground="Salmon" ToolTip.Tip="Golește toată lista" VerticalAlignment="Center"/>
                     </Grid>
 
-                </Grid>
+                        </Grid>
+                    </Border>
+                </ScrollViewer>
             </Border>
 
             <Border Grid.Row="1" Grid.Column="1" Classes="Panel" Padding="15">
