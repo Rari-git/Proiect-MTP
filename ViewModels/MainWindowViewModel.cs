@@ -34,6 +34,9 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private bool _showOnlyFavorites;
 
+    [ObservableProperty]
+    private AudioSample _selectedSample;
+
     public MainWindowViewModel()
     {
         _allScannedSamples = new List<AudioSample>();
@@ -106,6 +109,15 @@ public partial class MainWindowViewModel : ViewModelBase
         if (sample != null)
         {
             _playbackService.PlayFile(sample.FullFilePath);
+        }
+    }
+
+    [RelayCommand]
+    private void PlaySelectedAudio()
+    {
+        if (SelectedSample != null)
+        {
+            _playbackService.PlayFile(SelectedSample.FullFilePath);
         }
     }
 

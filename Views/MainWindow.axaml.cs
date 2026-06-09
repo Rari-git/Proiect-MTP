@@ -1,6 +1,8 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using ResonanceVault.Models;
 using ResonanceVault.ViewModels;
 using System.Linq;
 
@@ -38,5 +40,34 @@ public partial class MainWindow : Window
                 viewModel.TargetDirectoryPath = localFolderPath;
             }
         }
+    }
+
+    private async void OnSamplePointerPressed(object sender, PointerPressedEventArgs e)
+    {
+        var control = sender as Control;
+        var sample = control?.DataContext as AudioSample;
+
+        if (sample == null || string.IsNullOrEmpty(sample.FullFilePath))
+        {
+            return;
+        }
+
+        var topLevel = TopLevel.GetTopLevel(control);
+        if (topLevel == null)
+        {
+            return;
+        }
+
+        var fileItem = await topLevel.StorageProvider.TryGetFileFromPathAsync(sample.FullFilePath);
+        if (fileItem == null)
+        {
+            return;
+        }
+
+        var dragData = new DataTransfer();
+        var item = DataTransferItem.CreateFile(fileItem);
+        dragData.Add(item);
+
+        await DragDrop.DoDragDropAsync(e, dragData, DragDropEffects.Copy);
     }
 }
