@@ -13,6 +13,7 @@ namespace ResonanceVault.ViewModels;
 public partial class MainWindowViewModel : ViewModelBase
 {
     private readonly List<AudioSample> _allScannedSamples;
+    private readonly Dictionary<string, string> _categoryToContextMap;
     private readonly DirectoryScannerService _scannerService;
     private readonly AudioPlaybackService _playbackService;
     private readonly AppConfigService _configService;
@@ -97,6 +98,16 @@ public partial class MainWindowViewModel : ViewModelBase
         _allScannedSamples = new List<AudioSample>();
         _displayedSamples = new ObservableCollection<AudioSample>();
         _availableCategories = new ObservableCollection<string>();
+
+        // Pre-calculăm o mapare Categorie -> Context pentru performanță (lookup O(1))
+        _categoryToContextMap = new Dictionary<string, string>();
+        foreach (var mainContext in DirectoryScannerService.CategoriiContextuale)
+        {
+            foreach (var subCategoryKey in mainContext.Value.Keys)
+            {
+                _categoryToContextMap[subCategoryKey] = mainContext.Key;
+            }
+        }
 
         _scannerService = new DirectoryScannerService();
         _playbackService = new AudioPlaybackService();
@@ -391,6 +402,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         var filteredList = _allScannedSamples.AsEnumerable();
 
+        // 1. Aplicăm filtrele non-ierarhice (favorite, căutare text)
         if (ShowOnlyFavorites)
         {
             filteredList = filteredList.Where(sample => sample.IsFavorite);
@@ -402,16 +414,37 @@ public partial class MainWindowViewModel : ViewModelBase
                 sample.FileName.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase));
         }
 
+        // 2. Aplicăm filtrarea ierarhică
+        // Dacă o sub-categorie specifică este selectată, are prioritate.
         if (!string.IsNullOrEmpty(SelectedCategoryFilter) && SelectedCategoryFilter != "Toate")
         {
             filteredList = filteredList.Where(sample => sample.Category == SelectedCategoryFilter);
         }
-        else
+        else // Altfel, filtrăm pe baza grupurilor de context principale (checkbox-uri)
         {
-            // Dacă este pe "Toate", afișăm doar sample-urile din grupurile bifate deasupra
-            filteredList = filteredList.Where(sample => AvailableCategories.Contains(sample.Category));
+            var anyContextSelected = FilterGroupMusic || FilterGroupGameDev || FilterGroupAppDev;
+            
+            // Aplicăm filtrul de context doar dacă cel puțin un grup este bifat.
+            // Dacă niciunul nu e bifat, se afișează tot (conform cerinței).
+            if (anyContextSelected)
+            {
+                filteredList = filteredList.Where(sample =>
+                {
+                    // "Uncategorized" este afișat mereu când filtrăm la nivel de grup.
+                    if (sample.Category == "Uncategorized") return true;
+
+                    if (_categoryToContextMap.TryGetValue(sample.Category, out var mainContext))
+                    {
+                        if (FilterGroupMusic && mainContext == "Music Production") return true;
+                        if (FilterGroupGameDev && mainContext == "Game Dev") return true;
+                        if (FilterGroupAppDev && mainContext == "App/UI Dev") return true;
+                    }
+                    return false;
+                });
+            }
         }
 
+        // 3. Aplicăm filtrele de BPM și Key la final
         if (!string.IsNullOrWhiteSpace(SearchBpm) && int.TryParse(SearchBpm, out int targetBpm))
         {
             filteredList = filteredList.Where(sample => sample.Bpm > 0 && Math.Abs(sample.Bpm - targetBpm) <= BpmTolerance);
@@ -423,6 +456,7 @@ public partial class MainWindowViewModel : ViewModelBase
             filteredList = filteredList.Where(sample => !string.IsNullOrEmpty(sample.Key) && sample.Key.Contains(searchKeyClean, StringComparison.OrdinalIgnoreCase));
         }
 
+        // 4. Populăm lista finală pentru afișare
         foreach (var sample in filteredList)
         {
             DisplayedSamples.Add(sample);
